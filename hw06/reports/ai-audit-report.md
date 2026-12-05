@@ -262,3 +262,27 @@
   > `Commit`
 - **The AI output:**
   - Stage và tạo Git commit cho bước Audit của API 1 (`hw06/api1-register/07-audit-review.md` và `hw06/reports/ai-audit-report.md`): `[23120183] api1: audit 50 AI test cases against README spec` (giữ `human-review.md` cho bước commit `api1: extend` tiếp theo).
+
+---
+
+### Interaction #22 — API 1 (`POST /api/register`) — Chuẩn hóa bước Extend (`08-extended-test-cases.md`)
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-05 10:41 +07:00`
+- **Your prompt:**
+  > `OK` *(xác nhận hoàn thiện bước Extend cho API 1 dựa trên `human-review.md`)*
+- **The AI output:**
+  - Tạo tài liệu `hw06/api1-register/08-extended-test-cases.md` tổng hợp **6 test cases mở rộng** (`TC_REG_51` → `TC_REG_56`):
+    - Đồng bộ `TC_REG_51`–`TC_REG_55` từ `human-review.md` theo nguyên tắc nguồn chân lý `README.md` (không giới hạn ký tự cho `password` 10.000 và `email` dài > 254).
+    - Bổ sung `TC_REG_56` (State Transition & Security tương tác chéo `FR-01` ↔ `FR-02`: đăng ký trùng email đang bị khóa 30s không được reset `login_attempts`/`locked_until`).
+    - Phân tích đầy đủ nguyên nhân AI bỏ sót cho cả 6 test cases theo 3 nhóm của Mục 6.3 (*Prompt quality, Model limitations, Characteristics of the API*).
+  - Tổng số test cases của API 1 sẵn sàng thực thi: **56 test cases**.
+
+---
+
+### Interaction #23 — Git Commit bước Extend cho API 1 (`POST /api/register`)
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-05 10:53 +07:00`
+- **Your prompt:**
+  > `Hãy tạo commit trước`
+- **The AI output:**
+  - Stage và tạo Git commit cho bước Extend của API 1 (`hw06/api1-register/human-review.md`, `hw06/api1-register/08-extended-test-cases.md`, và `hw06/reports/ai-audit-report.md`): `[23120183] api1: extend test suite with 6 human test cases`.
