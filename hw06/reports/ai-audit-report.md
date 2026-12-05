@@ -205,3 +205,60 @@
   - Khôi phục `backend/database.sqlite` về trạng thái gốc của repository.
   - Stage `.gitignore` và toàn bộ thư mục `hw06/` (`hw06/api1-register/01..06` + `hw06/reports/ai-audit-report.md`).
   - Tạo Git commit theo quy định Mục 12: `[23120183] api1: generate 50 test cases step-by-step (POST /api/register)`.
+
+---
+
+### Interaction #17 — Đánh giá file Human Review do sinh viên bổ sung cho API 1
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-05 10:15 +07:00`
+- **Your prompt:**
+  > `Tôi vừa bổ sung human review cho api1`
+- **The AI output:**
+  - Đọc và đánh giá `hw06/api1-register/human-review.md` (5 khoảng trống và 5 test cases bổ sung `TC_REG_51` → `TC_REG_55` của sinh viên).
+  - Xác nhận chất lượng các test case bổ sung (`password` 10.000 ký tự / rủi ro cắt 72 byte bcrypt, biên RFC 5321 của `email`, kiểm chứng `confirmPassword` lệch giữa `README.md` và `api_specification.md`, mass assignment `locked_until` + `role="ADMIN"`, payload JSON không phải object).
+  - Chỉ ra các điểm cần hoàn thiện để khớp Mục 6.2 & 6.3 của đề bài: hoàn tất gán nhãn `VALID` / `INVALID` / `INCOMPLETE` kèm chỉnh sửa cho 50 test cases (`TC_REG_01`–`TC_REG_50`), bổ sung giải thích *nguyên nhân AI bỏ sót* cho các test cases Extend và cân nhắc thêm case State Transition mở rộng.
+
+---
+
+### Interaction #18 — Làm rõ cơ sở đối chiếu khi gán nhãn Audit (`VALID` / `INVALID` / `INCOMPLETE`)
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-05 10:21 +07:00`
+- **Your prompt:**
+  > `Việc rà soát Audit status là đối chiếu với đặc tả hay kiểm thử trực tiếp`
+- **The AI output:**
+  - Giải thích bản chất bước Audit (Mục 6.2) là **rà soát tĩnh đối chiếu với Đặc tả (`api_specification.md` & `README.md`) và chuẩn thiết kế test case**, thực hiện **trước** bước Execute.
+  - Phân biệt rõ tiêu chí gán 3 nhãn `VALID` / `INVALID` / `INCOMPLETE` và nhấn mạnh nguyên tắc không sửa kỳ vọng (Test Oracle) chạy theo bug của SUT; khi chạy trực tiếp ở bước Execute mà case `VALID` bị fail thì kết quả đó được ghi nhận là **Bug** của SUT.
+
+---
+
+### Interaction #19 — Liệt kê các điểm chưa rõ trong đặc tả để sinh viên quyết định cho bước Audit (API 1)
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-05 10:26 +07:00`
+- **Your prompt:**
+  > `Hãy liệt kê các điểm cần làm rõ không nhắc tới trong đặc tả để tôi đưa ra quyết định`
+- **The AI output:**
+  - Tổng hợp 10 điểm chưa được quy định rõ hoặc có sai lệch trong `api_specification.md` và `README.md` (`FR-01`, `SEC-01`–`SEC-07`) liên quan trực tiếp đến `TC_REG_01`–`TC_REG_55`: (1) `confirmPassword`, (2) mã HTTP & JSON error schema, (3) giới hạn độ dài tối đa của `name`/`email`/`password`, (4) biên dưới & khoảng trắng của `name`, (5) case-sensitivity & trim `email`, (6) tập ký tự đặc biệt của `password`, (7) xử lý field thừa/mass assignment, (8) tiêu chí kiểm chứng `SEC-04` XSS ở tầng API, (9) phạm vi kiểm chứng `SEC-01` lưu plaintext trong DB, (10) chốt `200` vs `201` và `additionalProperties` trong JSON Schema.
+
+---
+
+### Interaction #20 — API 1 (`POST /api/register`) — Thực hiện Audit (Human Review) toàn bộ 50 Test Cases theo chuẩn `README.md`
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-05 10:33 +07:00`
+- **Your prompt:**
+  > `Tôi muốn đi theo hướng: đặc tả trong readme.md là nguồn chân lý, bất kì các giả định đều phải tuân theo. ví dụ trong đặc tả không nhắc tới độ dài tối đa của họ tên thì assumption là không giới hạn ký tự`
+- **The AI output:**
+  - Tạo tài liệu `hw06/api1-register/07-audit-review.md` đánh giá đầy đủ 50 test cases AI sinh (`TC_REG_01` → `TC_REG_50`) dựa trên nguồn chân lý `README.md` và `api_specification.md`:
+    - **`VALID`:** 39 cases.
+    - **`INVALID`:** 1 case (`TC_REG_10` — tự áp đặt giới hạn `name` 255 ký tự từ `FR-15`, trái với `FR-01` không giới hạn độ dài → sửa lại thành kỳ vọng `200 OK`).
+    - **`INCOMPLETE`:** 10 cases (`TC_REG_01`–`05` chưa chốt `200 OK`; `TC_REG_26` viết kỳ vọng có điều kiện cho ký tự `#`; `TC_REG_38` thiếu bước verify SQLite cho `SEC-01`; `TC_REG_40` thiếu bước verify `POST /api/login`; `TC_REG_44` thiếu tiêu chí tầng API cho `SEC-04`; `TC_REG_47` tự thêm `additionalProperties: false`) kèm bản sửa chi tiết.
+  - Ghi chú đồng bộ nguyên tắc không giới hạn độ dài cho `TC_REG_51` và `TC_REG_52` ở bước Extend.
+
+---
+
+### Interaction #21 — Git Commit bước Audit cho API 1 (`POST /api/register`)
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-05 10:37 +07:00`
+- **Your prompt:**
+  > `Commit`
+- **The AI output:**
+  - Stage và tạo Git commit cho bước Audit của API 1 (`hw06/api1-register/07-audit-review.md` và `hw06/reports/ai-audit-report.md`): `[23120183] api1: audit 50 AI test cases against README spec` (giữ `human-review.md` cho bước commit `api1: extend` tiếp theo).
