@@ -822,3 +822,26 @@
 - **The AI output:**
   - Cập nhật `hw06/api3-coupons/07-audit-review.md` theo đúng biên bản chốt `README.md` (`TC_CPN_12`, `17`, `26`, `34`, `44`) cùng Mục 4 review 5 ca trong `human-review.md` và gợi ý ca thứ 6 (`TC_CPN_58`); tạo Git commit `5c825eb` (`[23120183] api3: audit 52 AI test cases and review human extended cases`).
   - Tạo `hw06/api3-coupons/08-extended-test-cases.md` chuẩn hóa **6 test cases mở rộng** (`TC_CPN_53` → `TC_CPN_58`) kèm phân tích chi tiết *"Vì sao AI bỏ sót"* (Mục 6.3), nâng tổng bộ test suite API 3 lên **58 test cases** (`TC_CPN_01` → `TC_CPN_58`) sẵn sàng giai đoạn Execute (`api3: extend` commit).
+
+---
+
+### Interaction #73 — API 3 (`POST /api/admin/coupons`) — Thực thi Newman, Kiểm chứng SQLite & Tổng hợp 8 Bugs (`BUG-CPN-01` → `08`)
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 22:10 +07:00`
+- **Your prompt:**
+  > `bắt đầu`
+- **The AI output:**
+  - Tạo `hw06/postman/api3-coupons-builder.js`, tích hợp API 3 (`TC_CPN_01` → `TC_CPN_58`) vào `hw06/postman/generate-collection.js`, sinh `eshop-hw06-23120183.postman_collection.json`, `eshop-data-driven-api3.postman_collection.json`, và `hw06/postman/data/api3-coupons-data.csv`.
+  - Thực thi thành công qua Newman trên `http://localhost:3000`: Master API 3 (**115** requests, **228** assertions / **46** failed → **24 PASS / 34 FAIL** trên 58 logical TCs; `0` lỗi script) và Data-Driven CSV (**8** iterations: **2 PASS / 6 FAIL**).
+  - Kiểm chứng SQLite (`coupons`: 63 dòng gồm `null`/rỗng/âm/`1.5`/`"abc"`/`<script>`/`[object Object]`; `coupon_usage`: 0 dòng) và đối chiếu `backend/server.js` (dòng `356–488`), lập `hw06/api3-coupons/09-execution-and-bugs.md` và `hw06/api3-coupons/bugs-api3.json` cho **8 bugs** (`BUG-CPN-01` → `BUG-CPN-08`).
+
+---
+
+### Interaction #74 — API 3 (`POST /api/admin/coupons`) — Lưu 16 Ảnh Bằng chứng & Commit Giai đoạn Execute
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 22:33 +07:00`
+- **Your prompt:**
+  > *(Người dùng upload đủ 8 cặp ảnh bằng chứng `BUG-CPN-01` → `BUG-CPN-08` từ báo cáo Newman HTML)*
+- **The AI output:**
+  - Lưu chuẩn hóa đủ **16 ảnh bằng chứng** (`hw06/evidence/bugs/BUG-CPN-01-header.jpg` → `BUG-CPN-08.png`), đồng bộ đuôi `.jpg` cho `BUG-CPN-04.jpg` trong `hw06/api3-coupons/bugs-api3.json`.
+  - Chạy kiểm tra `create-github-issues.js hw06/api3-coupons/bugs-api3.json --dry-run` xác nhận cả 8/8 bugs đều gắn đủ 16 link `raw.githubusercontent.com` hợp lệ, sẵn sàng tạo Git commit `api3: execute`, push lên GitHub và tạo Issues.

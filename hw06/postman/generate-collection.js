@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { buildApi2Folder } = require('./api2-checkout-builder');
+const { buildApi3Folder } = require('./api3-coupons-builder');
 
 const OUT_DIR = __dirname;
 const DATA_DIR = path.join(OUT_DIR, 'data');
@@ -832,7 +833,8 @@ const masterCollection = {
       name: 'API 1 - POST /api/register (FR-01)',
       item: [folderDomain, folderState, folderSecurity, folderSchema, folderExtended]
     },
-    buildApi2Folder()
+    buildApi2Folder(),
+    buildApi3Folder()
   ]
 };
 

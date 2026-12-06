@@ -1,0 +1,9 @@
+case_id,code_val,type_val,discount_val,min_order_val,expired_val,max_uses_val,expected_status
+DD_CPN_01,DDCPN01,percent,15,200000,2099-12-31,1,200
+DD_CPN_02,DDCPN02,fixed,1,0,2099-12-31,1,200
+DD_CPN_03,__EMPTY__,percent,10,0,2099-12-31,1,400
+DD_CPN_04,DDCPN04,percentage,10,0,2099-12-31,1,400
+DD_CPN_05,DDCPN05,percent,0,0,2099-12-31,1,400
+DD_CPN_06,DDCPN06,percent,10,-1,2099-12-31,1,400
+DD_CPN_07,DDCPN07,percent,10,0,2099-12-31,0,400
+DD_CPN_08,SAVE10,percent,10,300000,2099-12-31,1,400
