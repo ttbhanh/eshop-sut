@@ -605,3 +605,16 @@
   > `Tạo git commit`
 - **The AI output:**
   - Stage và tạo Git commit cho bước Generate của API 2 (`hw06/api2-checkout/01..06` và `hw06/reports/ai-audit-report.md`): `[23120183] api2: generate 46 test cases step-by-step (POST /api/checkout)`.
+
+---
+
+### Interaction #53 — API 2 (`POST /api/checkout`) — Audit toàn bộ 46 TC AI & 5 TC Mở rộng theo chuẩn `README.md`
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 18:12 +07:00`
+- **Your prompt:**
+  > `Tôi đã bổ sung các test case thêm, Thực hiện review toàn bộ các test case theo chuẩn của readme.md như api 1`
+- **The AI output:**
+  - Đọc `hw06/api2-checkout/extended-testcase.md` (`TC_CHK_47` → `TC_CHK_51`) và thực hiện Audit toàn bộ 46 test cases AI sinh (`TC_CHK_01` → `TC_CHK_46`) + 5 test cases bổ sung theo nguồn chân lý `README.md` tại `hw06/api2-checkout/07-audit-review.md`:
+    - 46 test cases AI sinh: **`34 VALID`**, **`0 INVALID`**, **`12 INCOMPLETE`** (chủ yếu do thiếu bước `GET /api/orders/my-orders` kiểm chứng giá trị `total_amount` / `shipping_address` đã lưu, kỳ vọng điều kiện ở `TC_CHK_05` & `08`, tiêu chí `SEC-04` ở `TC_CHK_40`, và mâu thuẫn nội tại schema ở `TC_CHK_43`).
+    - Đối với `extended-testcase.md`: phát hiện và loại bỏ giả định `stock=0` ở `TC_CHK_49` vì `README.md` (`FR-15`) không có thuộc tính tồn kho; ghi rõ `TC_CHK_48` là kỳ vọng suy luận nhất quán dữ liệu vì `README.md` không quy định khóa giá.
+  - Tạo `hw06/api2-checkout/08-extended-test-cases.md` chuẩn hóa 5 test cases Extend kèm phân tích nguyên nhân AI bỏ sót theo Mục 6.3 (*Model limitations, Prompt quality, Characteristics of the API*), nâng tổng bộ test API 2 lên **51 test cases**.
