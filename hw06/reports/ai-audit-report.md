@@ -736,3 +736,56 @@
   - Khôi phục `backend/database.sqlite` về trạng thái gốc.
   - Stage toàn bộ Postman collection/CSV cập nhật, Newman HTML reports API 2, `run-api2-special-tests.js`, `api2-special-tests-result.json`, `09-execution-and-bugs.md`, `bugs-api2.json`, 16 ảnh `hw06/evidence/bugs/BUG-CHK-*`, và `ai-audit-report.md`.
   - Tạo Git commit `[23120183] api2: execute Postman/Newman & race suites, collect 16 bug screenshots`.
+
+---
+
+### Interaction #65 — Commit link Issues API 2 & Bắt đầu API 3 (`POST /api/admin/coupons`) — Bước 1: Spec Analysis
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 20:08 +07:00`
+- **Your prompt:**
+  > `Chuyển sang API 3`
+- **The AI output:**
+  - Xác nhận API 2 đã tạo thành công 8 GitHub Issues `#10`–`#17` (`hw06/api2-checkout/created-issues.json`), cập nhật link vào `hw06/api2-checkout/09-execution-and-bugs.md` và tạo commit `f94eae9` (`api2: link created GitHub Issues #10-#17`).
+  - Tạo tài liệu `hw06/api3-coupons/01-spec-analysis.md`: phân tích đặc tả `POST /api/admin/coupons` (`FR-17`, `FR-12`, `FR-09`, `SEC-02`–`SEC-05`) cho cả 6 trường đầu vào (`code`, `type`, `discount_value`, `min_order_amount`, `expired_at`, `max_uses_per_user`), mô hình 5 trạng thái CRUD/apply, bảo mật phân quyền Admin và 4 khoảng trống đặc tả cho bước Audit.
+
+---
+
+### Interaction #66 — API 3 (`POST /api/admin/coupons`) — Bước 2: Domain Partitions & BVA
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 20:12 +07:00`
+- **Your prompt:**
+  > `OK`
+- **The AI output:**
+  - Tạo tài liệu `hw06/api3-coupons/02-domain-partitions.md` lập bảng EP/BVA cho đủ 6 tham số bắt buộc (`code`, `type`, `discount_value`, `min_order_amount`, `expired_at`, `max_uses_per_user`) và cấu trúc payload (`{}`, malformed JSON, `[]`).
+  - Sinh **29 test cases** độc lập (`TC_CPN_DP_01` → `TC_CPN_DP_29`: 5 valid + 24 invalid/boundary cases).
+
+---
+
+### Interaction #67 — API 3 (`POST /api/admin/coupons`) — Bước 3: State Transitions
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 20:15 +07:00`
+- **Your prompt:**
+  > `OK`
+- **The AI output:**
+  - Tạo tài liệu `hw06/api3-coupons/03-state-transitions.md` mô hình hóa các chuyển đổi trạng thái CRUD của coupon (`Unused`, `Active`, `Deleted`, `Rejected`) và sinh **8 test cases** (`TC_CPN_ST_01` → `TC_CPN_ST_08`) bao gồm hậu điều kiện áp dụng ở `POST /api/apply-coupon` (`FR-09`), chặn trùng `SAVE10` & tạo lặp, vòng đời xóa/tái tạo (`DELETE`), lỗi không giữ rác, và mã có `expired_at` quá khứ.
+
+---
+
+### Interaction #68 — API 3 (`POST /api/admin/coupons`) — Bước 4: Security Testing (`SEC-02`–`SEC-05` & `FR-12`)
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 20:16 +07:00`
+- **Your prompt:**
+  > `OK`
+- **The AI output:**
+  - Tạo tài liệu `hw06/api3-coupons/04-security.md` ánh xạ `SEC-02`–`SEC-05` & `FR-12` lên `POST /api/admin/coupons` và sinh **11 test cases** bảo mật (`TC_CPN_SEC_01` → `TC_CPN_SEC_11`): JWT auth, **kiểm tra leo thang đặc quyền `role = 'user'` (`SEC-03` / `FR-12`)** cho cả seed user và user mới đăng ký, Stored XSS trong `code`, SQLi trong `code`/`type`/`expired_at`, Mass Assignment (`id=1`, `is_active=0`) và Object Injection.
+
+---
+
+### Interaction #69 — API 3 (`POST /api/admin/coupons`) — Bước 5: Schema Validation & Tổng hợp Test Suite
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 20:19 +07:00`
+- **Your prompt:**
+  > `OK`
+- **The AI output:**
+  - Tạo `hw06/api3-coupons/05-schema-validation.md`: định nghĩa JSON Schema cho response tạo coupon, thực thể coupon ở `GET /api/coupons`, và error responses (`400`/`401`/`403`), cùng **4 test cases** (`TC_CPN_SC_01` → `TC_CPN_SC_04`).
+  - Tạo `hw06/api3-coupons/06-generated-test-suite.md`: tổng hợp đầy đủ **52 test cases** (`TC_CPN_01` → `TC_CPN_52`, vượt mức ≥ 35 test cases/API) sẵn sàng cho bước Audit & Git commit `api3: generate`.
