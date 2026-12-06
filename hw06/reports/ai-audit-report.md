@@ -508,3 +508,35 @@
   - Cập nhật `.gitignore` bỏ qua `hw06/reports/*-summary.json`, khôi phục `backend/database.sqlite` về trạng thái gốc.
   - Stage toàn bộ Postman Collection/Environment/CSV, Newman HTML Reports, `09-execution-and-bugs.md`, `bugs-api1.json`, `create-github-issues.js`, 15 ảnh bằng chứng trong `hw06/evidence/` và `ai-audit-report.md`.
   - Tạo Git commit `[23120183] api1: execute Postman/Newman suites, collect evidence & bug reports`.
+
+---
+
+### Interaction #44 — Xử lý lỗi `HTTP 403 Resource not accessible by personal access token` khi tạo GitHub Issues
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 17:35 +07:00`
+- **Your prompt:**
+  > `[Output lỗi HTTP 403 Resource not accessible by personal access token khi chạy create-github-issues.js]`
+- **The AI output:**
+  - Chẩn đoán nguyên nhân đặc trưng của GitHub Fine-grained PAT: `GET /issues` thành công trên repo public nhưng `POST /issues` bị 403 do token đang chọn phạm vi *"Public Repositories (read-only)"* hoặc thiếu quyền `Issues: Read and write` trên repo `faker26052005-lgtm/eshop-sut-hw06`.
+  - Hướng dẫn sửa lại quyền trên PAT (hoặc dùng Classic PAT tick `public_repo`) và chạy lại lệnh.
+
+---
+
+### Interaction #45 — Hướng dẫn bật tính năng GitHub Issues trên repository fork
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 17:40 +07:00`
+- **Your prompt:**
+  > `Cách enable github issues`
+- **The AI output:**
+  - Giải thích repo fork trên GitHub mặc định bị tắt tab Issues; hướng dẫn vào `Settings → General → Features` và tick chọn **Issues** trên `faker26052005-lgtm/eshop-sut-hw06`, sau đó chạy lại `create-github-issues.js`.
+
+---
+
+### Interaction #46 — Xác nhận tạo thành công 9 GitHub Issues (`#1`–`#9`) cho API 1
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 17:42 +07:00`
+- **Your prompt:**
+  > `Ok đã tạo thành công các issues`
+- **The AI output:**
+  - Xác nhận file `hw06/api1-register/created-issues.json` ghi nhận đủ 9 GitHub Issues `#1` → `#9` (`https://github.com/faker26052005-lgtm/eshop-sut-hw06/issues/1` → `9`).
+  - Cập nhật bảng liên kết GitHub Issues vào `hw06/api1-register/09-execution-and-bugs.md`.

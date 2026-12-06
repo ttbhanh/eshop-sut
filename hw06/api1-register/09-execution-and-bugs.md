@@ -93,9 +93,21 @@ Truy vấn trực tiếp `backend/database.sqlite` sau khi chạy Newman (tổng
 
 ---
 
-## 4. Báo cáo Lỗi Chi tiết (Bug Reports — Sẵn sàng tạo GitHub Issues)
+## 4. Báo cáo Lỗi Chi tiết (Bug Reports & GitHub Issues)
 
-> **Lưu ý quy định Mục 6.5 & 14:** Cần tạo các issue tương ứng trên trang GitHub Issues của repository (`https://github.com/faker26052005-lgtm/eshop-sut-hw06/issues`) và đính kèm ảnh chụp màn hình bằng chứng cho mỗi issue.
+Toàn bộ **9 lỗi** của API 1 đã được đăng tải lên GitHub Issues (kèm ảnh chụp bằng chứng `hw06/evidence/bugs/` hiển thị trực tiếp trong từng Issue):
+
+| Bug ID | GitHub Issue | Link |
+| :--- | :---: | :--- |
+| `BUG-REG-01` | `#1` | https://github.com/faker26052005-lgtm/eshop-sut-hw06/issues/1 |
+| `BUG-REG-02` | `#2` | https://github.com/faker26052005-lgtm/eshop-sut-hw06/issues/2 |
+| `BUG-REG-03` | `#3` | https://github.com/faker26052005-lgtm/eshop-sut-hw06/issues/3 |
+| `BUG-REG-04` | `#4` | https://github.com/faker26052005-lgtm/eshop-sut-hw06/issues/4 |
+| `BUG-REG-05` | `#5` | https://github.com/faker26052005-lgtm/eshop-sut-hw06/issues/5 |
+| `BUG-REG-06` | `#6` | https://github.com/faker26052005-lgtm/eshop-sut-hw06/issues/6 |
+| `BUG-REG-07` | `#7` | https://github.com/faker26052005-lgtm/eshop-sut-hw06/issues/7 |
+| `BUG-REG-08` | `#8` | https://github.com/faker26052005-lgtm/eshop-sut-hw06/issues/8 |
+| `BUG-REG-09` | `#9` | https://github.com/faker26052005-lgtm/eshop-sut-hw06/issues/9 |
 
 ### `BUG-REG-01` — `POST /api/register` thiếu hoàn toàn kiểm tra trường bắt buộc và kiểu dữ liệu đầu vào (chấp nhận cả `{}` và `[]`)
 - **Severity:** High | **Requirement:** `FR-01`
