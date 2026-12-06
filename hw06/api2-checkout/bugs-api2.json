@@ -1,0 +1,154 @@
+[
+  {
+    "id": "BUG-CHK-01",
+    "title": "[BUG-CHK-01] POST /api/checkout trusts client-supplied total_amount (allows 1 VND, 0, negative, string, 1e308)",
+    "severity": "critical",
+    "labels": ["bug", "api-checkout", "security", "critical"],
+    "requirement": "FR-08",
+    "testCases": "TC_CHK_05–10, TC_CHK_12, TC_CHK_35, TC_CHK_36, TC_CHK_50A/B/C (Extend), DD_CHK_05–06",
+    "steps": [
+      "Login and add product `id=5` (price `4000000`) to cart via `POST /api/cart`.",
+      "Send `POST http://localhost:3000/api/checkout` with `{\"total_amount\": 1000, \"shipping_address\": \"123 Le Loi\"}` (or `0`, `-500000`, `\"abc\"`, `1e308`, or omit `total_amount`).",
+      "Check `GET /api/orders/my-orders`."
+    ],
+    "expected": "Per `FR-08`, backend must compute total amount from cart (`4000000`) or reject tampered payloads (`400`), never saving the client-supplied value.",
+    "actual": "Server returns `200 OK` and persists client-supplied values (`1000`, `0`, `-500000`, `\"abc\"`, `null`, `1e+308`, `1e-7`) directly in `orders.total_amount`.",
+    "rootCause": "`backend/server.js:297-309` directly inserts `req.body.total_amount` into `orders` without reading cart items or product prices.",
+    "screenshots": [
+      "hw06/evidence/bugs/BUG-CHK-01-header.jpg",
+      "hw06/evidence/bugs/BUG-CHK-01.png"
+    ]
+  },
+  {
+    "id": "BUG-CHK-02",
+    "title": "[BUG-CHK-02] POST /api/checkout lacks validation for shipping_address, empty {}, array [], and object injection",
+    "severity": "high",
+    "labels": ["bug", "api-checkout", "validation", "high"],
+    "requirement": "FR-08",
+    "testCases": "TC_CHK_13–18, TC_CHK_20, TC_CHK_28, TC_CHK_42, TC_CHK_45B, DD_CHK_03–04",
+    "steps": [
+      "Send `POST http://localhost:3000/api/checkout` with valid JWT and body `{}`, `[]`, `{\"total_amount\": 4000000, \"shipping_address\": \"\"}`, or `{\"total_amount\": {\"$gt\": 0}, \"shipping_address\": {\"$ne\": \"\"}}`."
+    ],
+    "expected": "Return `HTTP 400 Bad Request` with a JSON validation error.",
+    "actual": "Server returns `HTTP 200 OK` and creates orders with `NULL` / empty / malformed fields.",
+    "rootCause": "`backend/server.js:297-309` performs no required-field or type checks on `req.body`.",
+    "screenshots": [
+      "hw06/evidence/bugs/BUG-CHK-02-header.jpg",
+      "hw06/evidence/bugs/BUG-CHK-02.png"
+    ]
+  },
+  {
+    "id": "BUG-CHK-03",
+    "title": "[BUG-CHK-03] POST /api/checkout allows checkout on empty cart or with deleted product in cart",
+    "severity": "critical",
+    "labels": ["bug", "api-checkout", "state-transition", "critical"],
+    "requirement": "FR-08, FR-15",
+    "testCases": "TC_CHK_22, TC_CHK_29, TC_CHK_49 (Extend)",
+    "steps": [
+      "Login a fresh user with an empty cart (`GET /api/cart` is `[]`), or add a temporary product then have Admin call `DELETE /api/products/:id`.",
+      "Call `POST http://localhost:3000/api/checkout` with `{\"total_amount\": 4000000, \"shipping_address\": \"123 Le Loi\"}`."
+    ],
+    "expected": "Reject with `HTTP 400 Bad Request` and create no order.",
+    "actual": "Server returns `HTTP 200 OK` and inserts an order even when the cart is empty or references a deleted product.",
+    "rootCause": "`POST /api/checkout` neither inspects `userCarts[userId]` nor validates product existence in `products`.",
+    "screenshots": [
+      "hw06/evidence/bugs/BUG-CHK-03-header.jpg",
+      "hw06/evidence/bugs/BUG-CHK-03.png"
+    ]
+  },
+  {
+    "id": "BUG-CHK-04",
+    "title": "[BUG-CHK-04] POST /api/checkout fails to clear cart after success, enabling sequential & parallel double-checkout",
+    "severity": "high",
+    "labels": ["bug", "api-checkout", "state-transition", "high"],
+    "requirement": "FR-08",
+    "testCases": "TC_CHK_23 [Verify 1], TC_CHK_24, TC_CHK_47 (Extend)",
+    "steps": [
+      "Add an item to cart and send `POST /api/checkout` (or send two concurrent requests with `Promise.all`).",
+      "Inspect `GET /api/cart` and `GET /api/orders/my-orders`."
+    ],
+    "expected": "Per `FR-08`, cart must be cleared after successful checkout and any subsequent checkout without new items must fail (`400`).",
+    "actual": "`GET /api/cart` retains the item (`length = 1`) and both sequential and parallel second checkouts succeed (`200 OK`), creating duplicate orders.",
+    "rootCause": "`backend/server.js:304-308` never resets `userCarts[userId] = []` and lacks concurrency locking.",
+    "screenshots": [
+      "hw06/evidence/bugs/BUG-CHK-04-header.jpg",
+      "hw06/evidence/bugs/BUG-CHK-04.png"
+    ]
+  },
+  {
+    "id": "BUG-CHK-05",
+    "title": "[BUG-CHK-05] POST /api/cart appends duplicate product rows instead of incrementing quantity (FR-07)",
+    "severity": "medium",
+    "labels": ["bug", "api-checkout", "state-transition", "medium"],
+    "requirement": "FR-07",
+    "testCases": "TC_CHK_25 [Pre-check]",
+    "steps": [
+      "Call `POST /api/cart` with `id=5, quantity=1`, then again with `id=5, quantity=2`, plus `id=4, quantity=1`.",
+      "Inspect `GET /api/cart`."
+    ],
+    "expected": "Per `FR-07`, adding the same product increments quantity (total 2 rows in cart).",
+    "actual": "`GET /api/cart` returns 3 separate rows (two entries for `id=5`).",
+    "rootCause": "`backend/server.js:293` calls `userCarts[userId].push(req.body)` unconditionally.",
+    "screenshots": [
+      "hw06/evidence/bugs/BUG-CHK-05-header.jpg",
+      "hw06/evidence/bugs/BUG-CHK-05.png"
+    ]
+  },
+  {
+    "id": "BUG-CHK-06",
+    "title": "[BUG-CHK-06] User can cancel an order in 'shipping' state via PUT /api/orders/:id/cancel (violates FR-10)",
+    "severity": "high",
+    "labels": ["bug", "api-checkout", "state-transition", "high"],
+    "requirement": "FR-10",
+    "testCases": "TC_CHK_27 [Order B - Step 5]",
+    "steps": [
+      "Checkout a new order (`pending`), then have Admin transition it `confirmed` -> `shipping` via `PUT /api/admin/orders/:id/status`.",
+      "As the order owner, call `PUT http://localhost:3000/api/orders/:id/cancel`."
+    ],
+    "expected": "Per `FR-10`, once an order reaches `shipping`, users must not be able to cancel it (`400`/`403`).",
+    "actual": "Server returns `HTTP 200 OK` (`{\"message\":\"Order canceled successfully\"}`).",
+    "rootCause": "`backend/server.js:329` only blocks `delivered` and `canceled`, omitting `shipping`.",
+    "screenshots": [
+      "hw06/evidence/bugs/BUG-CHK-06-header.jpg",
+      "hw06/evidence/bugs/BUG-CHK-06.png"
+    ]
+  },
+  {
+    "id": "BUG-CHK-07",
+    "title": "[BUG-CHK-07] IDOR on GET /api/orders/:id: unauthenticated / other users can read any order details",
+    "severity": "high",
+    "labels": ["bug", "api-checkout", "security", "high"],
+    "requirement": "FR-11, SEC-02",
+    "testCases": "TC_CHK_39 [Step 3]",
+    "steps": [
+      "User A creates an order (`orderId`).",
+      "User B calls `GET http://localhost:3000/api/orders/{orderId}` with User B's token (or without token)."
+    ],
+    "expected": "Reject with `403 Forbidden` or `404 Not Found`; users may only view their own orders (`FR-11`).",
+    "actual": "Server returns `HTTP 200 OK` exposing User A's order total and shipping address.",
+    "rootCause": "`backend/server.js:344-349` omits `authenticateToken` and does not verify `order.user_id === req.user.id`.",
+    "screenshots": [
+      "hw06/evidence/bugs/BUG-CHK-07-header.jpg",
+      "hw06/evidence/bugs/BUG-CHK-07.png"
+    ]
+  },
+  {
+    "id": "BUG-CHK-08",
+    "title": "[BUG-CHK-08] Stored XSS payload (<script>) accepted in shipping_address and returned unsanitized (SEC-04 / FR-18)",
+    "severity": "medium",
+    "labels": ["bug", "api-checkout", "security", "medium"],
+    "requirement": "SEC-04, FR-18",
+    "testCases": "TC_CHK_40 [Step 2]",
+    "steps": [
+      "Call `POST /api/checkout` with `shipping_address: \"<script>alert('XSS')</script>\"`.",
+      "Read back via `GET /api/orders/my-orders`."
+    ],
+    "expected": "Reject or sanitize raw HTML `<script>` tags as defense-in-depth for `SEC-04` and `FR-18`.",
+    "actual": "API returns `200 OK` and echoes raw `\"<script>alert('XSS')</script>\"` in order responses.",
+    "rootCause": "No sanitization or input validation on `shipping_address`.",
+    "screenshots": [
+      "hw06/evidence/bugs/BUG-CHK-08-header.jpg",
+      "hw06/evidence/bugs/BUG-CHK-08.png"
+    ]
+  }
+]

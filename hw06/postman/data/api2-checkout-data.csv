@@ -1,0 +1,7 @@
+case_id,total_amount,shipping_address,expected_status
+DD_CHK_01,4000000,123 Le Loi Q1 TP.HCM,200
+DD_CHK_02,4000000,Số 227 Nguyễn Văn Cừ Q5,200
+DD_CHK_03,4000000,,400
+DD_CHK_04,4000000,   ,400
+DD_CHK_05,0,123 Le Loi,400
+DD_CHK_06,-50000,123 Le Loi,400

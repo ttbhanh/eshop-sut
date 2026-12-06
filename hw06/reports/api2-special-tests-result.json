@@ -1,0 +1,49 @@
+[
+  {
+    "id": "TC_CHK_47",
+    "title": "Parallel double-submit race condition (Promise.all)",
+    "passed": false,
+    "details": {
+      "req1Status": 200,
+      "req2Status": 200,
+      "createdOrdersCount": 2,
+      "remainingCartLength": 1
+    }
+  },
+  {
+    "id": "TC_CHK_51A",
+    "title": "Wrong X-Student-Id: 99999999",
+    "passed": true,
+    "details": {
+      "checkoutStatus": 200,
+      "ordersCount": 1,
+      "orderUserId": 58,
+      "expectedJwtUserId": 58,
+      "noSqlLeak": true
+    }
+  },
+  {
+    "id": "TC_CHK_51B",
+    "title": "Missing X-Student-Id header",
+    "passed": true,
+    "details": {
+      "checkoutStatus": 200,
+      "ordersCount": 1,
+      "orderUserId": 59,
+      "expectedJwtUserId": 59,
+      "noSqlLeak": true
+    }
+  },
+  {
+    "id": "TC_CHK_51C",
+    "title": "SQLi in X-Student-Id: ' OR 1=1 --",
+    "passed": true,
+    "details": {
+      "checkoutStatus": 200,
+      "ordersCount": 1,
+      "orderUserId": 60,
+      "expectedJwtUserId": 60,
+      "noSqlLeak": true
+    }
+  }
+]

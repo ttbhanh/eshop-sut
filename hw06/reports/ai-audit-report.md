@@ -618,3 +618,121 @@
     - 46 test cases AI sinh: **`34 VALID`**, **`0 INVALID`**, **`12 INCOMPLETE`** (chủ yếu do thiếu bước `GET /api/orders/my-orders` kiểm chứng giá trị `total_amount` / `shipping_address` đã lưu, kỳ vọng điều kiện ở `TC_CHK_05` & `08`, tiêu chí `SEC-04` ở `TC_CHK_40`, và mâu thuẫn nội tại schema ở `TC_CHK_43`).
     - Đối với `extended-testcase.md`: phát hiện và loại bỏ giả định `stock=0` ở `TC_CHK_49` vì `README.md` (`FR-15`) không có thuộc tính tồn kho; ghi rõ `TC_CHK_48` là kỳ vọng suy luận nhất quán dữ liệu vì `README.md` không quy định khóa giá.
   - Tạo `hw06/api2-checkout/08-extended-test-cases.md` chuẩn hóa 5 test cases Extend kèm phân tích nguyên nhân AI bỏ sót theo Mục 6.3 (*Model limitations, Prompt quality, Characteristics of the API*), nâng tổng bộ test API 2 lên **51 test cases**.
+
+---
+
+### Interaction #54 — API 2 (`POST /api/checkout`) — Commit Audit/Extend & Thực thi Newman + Báo cáo Lỗi
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 18:16 +07:00`
+- **Your prompt:**
+  > `OK` *(commit `api2: audit` & `api2: extend` và thực thi kiểm thử API 2 trên Postman/Newman)*
+- **The AI output:**
+  - Tạo 2 Git commits tách biệt cho API 2: `d06ce27` (`api2: audit`) và `f3d5bc1` (`api2: extend`).
+  - Tạo `hw06/postman/api2-checkout-builder.js`, cập nhật `hw06/postman/generate-collection.js` để gộp đủ **API 1 + API 2** vào `eshop-hw06-23120183.postman_collection.json`, tạo bộ Data-Driven `eshop-data-driven-api2.postman_collection.json` + `api2-checkout-data.csv`, và script `hw06/scripts/run-api2-special-tests.js` kiểm tra `TC_CHK_47` (race condition song song `Promise.all`) & `TC_CHK_51` (header `X-Student-Id`).
+  - Thực thi trên `http://localhost:3000`:
+    - Newman Master API 2: 50 logical TCs (`21 Passed`, `29 Failed`; `250` requests; `346` assertions: `313 Passed`, `33 Failed`; `0` lỗi script).
+    - Data-Driven API 2: 6 iterations (`2 Passed`, `4 Failed`).
+    - Special script: `TC_CHK_47` FAILED (song song tạo 2 đơn & giỏ còn nguyên), `TC_CHK_51A/B/C` PASSED → Tổng API 2: **51 TCs (21 Passed, 30 Failed)**.
+  - Kiểm chứng SQLite bảng `orders` và tổng hợp **8 Bug Reports chi tiết** (`BUG-CHK-01` → `BUG-CHK-08`) tại `hw06/api2-checkout/09-execution-and-bugs.md` + `hw06/api2-checkout/bugs-api2.json`.
+
+---
+
+### Interaction #55 — Lập bảng Mapping Bug ↔ Test Case để chụp bằng chứng API 2
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 18:30 +07:00`
+- **Your prompt:**
+  > `Mapping bug và test case để chụp màn hình`
+- **The AI output:**
+  - Tạo bảng ánh xạ 8 bug của API 2 (`BUG-CHK-01` → `BUG-CHK-08`) sang tên test card chính xác trong `hw06/reports/newman-api2-report.html` (tab **Failed Tests**) và nội dung cần hiển thị trong mỗi ảnh chụp.
+
+---
+
+### Interaction #56 — Lưu 2 phần ảnh bằng chứng `BUG-CHK-01` (`FR-08` Price Tampering)
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 18:33 +07:00`
+- **Your prompt:**
+  > `[Đính kèm 2 ảnh TC_CHK_35 [Verify] phần đầu & phần RESPONSE BODY]`
+- **The AI output:**
+  - Lưu 2 ảnh vào `hw06/evidence/bugs/BUG-CHK-01-header.jpg` và `hw06/evidence/bugs/BUG-CHK-01.png` (hiển thị `"total_amount": 1000`), cập nhật `bugs-api2.json` để nhúng đủ cả 2 ảnh.
+
+---
+
+### Interaction #57 — Lưu 2 phần ảnh bằng chứng `BUG-CHK-02` (Validation `{}`)
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 18:35 +07:00`
+- **Your prompt:**
+  > `[Đính kèm 2 ảnh TC_CHK_18 - Empty JSON body {}]`
+- **The AI output:**
+  - Lưu 2 ảnh vào `hw06/evidence/bugs/BUG-CHK-02-header.jpg` và `hw06/evidence/bugs/BUG-CHK-02.png`, cập nhật `bugs-api2.json` để nhúng đủ cả 2 ảnh.
+
+---
+
+### Interaction #58 — Lưu 2 phần ảnh bằng chứng `BUG-CHK-03` (Empty Cart Checkout)
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 18:36 +07:00`
+- **Your prompt:**
+  > `[Đính kèm 2 ảnh TC_CHK_22 - Checkout with empty cart]`
+- **The AI output:**
+  - Lưu 2 ảnh vào `hw06/evidence/bugs/BUG-CHK-03-header.jpg` và `hw06/evidence/bugs/BUG-CHK-03.png`, cập nhật `bugs-api2.json` để nhúng đủ cả 2 ảnh.
+
+---
+
+### Interaction #59 — Lưu 2 phần ảnh bằng chứng `BUG-CHK-04` (Cart Not Cleared After Checkout)
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 18:37 +07:00`
+- **Your prompt:**
+  > `[Đính kèm 2 ảnh TC_CHK_23 [Verify 1] - GET /api/cart sau checkout]`
+- **The AI output:**
+  - Lưu 2 ảnh vào `hw06/evidence/bugs/BUG-CHK-04-header.jpg` và `hw06/evidence/bugs/BUG-CHK-04.png`, cập nhật `bugs-api2.json` để nhúng đủ cả 2 ảnh.
+
+---
+
+### Interaction #60 — Lưu 2 phần ảnh bằng chứng `BUG-CHK-05` (Cart Duplicate Item Not Merged)
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 18:39 +07:00`
+- **Your prompt:**
+  > `[Đính kèm 2 ảnh TC_CHK_25 [Pre-check] - GET /api/cart trả về dòng trùng id=5]`
+- **The AI output:**
+  - Lưu 2 ảnh vào `hw06/evidence/bugs/BUG-CHK-05-header.jpg` và `hw06/evidence/bugs/BUG-CHK-05.png`, cập nhật `bugs-api2.json` để nhúng đủ cả 2 ảnh.
+
+---
+
+### Interaction #61 — Lưu 2 phần ảnh bằng chứng `BUG-CHK-06` (`FR-10` Cancel Order in `shipping`)
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 18:40 +07:00`
+- **Your prompt:**
+  > `[Đính kèm 2 ảnh TC_CHK_27 [Order B - Step 5] - Hủy đơn ở trạng thái shipping]`
+- **The AI output:**
+  - Lưu 2 ảnh vào `hw06/evidence/bugs/BUG-CHK-06-header.jpg` và `hw06/evidence/bugs/BUG-CHK-06.png`, cập nhật `bugs-api2.json` để nhúng đủ cả 2 ảnh.
+
+---
+
+### Interaction #62 — Lưu 2 phần ảnh bằng chứng `BUG-CHK-07` (IDOR `GET /api/orders/:id`)
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 18:41 +07:00`
+- **Your prompt:**
+  > `[Đính kèm 2 ảnh TC_CHK_39 [Step 3] - IDOR GET /api/orders/:id]`
+- **The AI output:**
+  - Lưu 2 ảnh vào `hw06/evidence/bugs/BUG-CHK-07-header.jpg` và `hw06/evidence/bugs/BUG-CHK-07.png`, cập nhật `bugs-api2.json` để nhúng đủ cả 2 ảnh.
+
+---
+
+### Interaction #63 — Lưu 2 phần ảnh bằng chứng `BUG-CHK-08` (Stored XSS `SEC-04`) & Kiểm tra tổng bộ ảnh API 2
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 18:41 +07:00`
+- **Your prompt:**
+  > `[Đính kèm 2 ảnh TC_CHK_40 [Step 2] - Stored XSS shipping_address]`
+- **The AI output:**
+  - Lưu 2 ảnh vào `hw06/evidence/bugs/BUG-CHK-08-header.jpg` và `hw06/evidence/bugs/BUG-CHK-08.png`, cập nhật `bugs-api2.json` để nhúng đủ 16 ảnh cho 8 bugs của API 2.
+
+---
+
+### Interaction #64 — Git Commit bước Execute & Bug Evidence cho API 2 (`POST /api/checkout`)
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 18:43 +07:00`
+- **Your prompt:**
+  > `OK`
+- **The AI output:**
+  - Khôi phục `backend/database.sqlite` về trạng thái gốc.
+  - Stage toàn bộ Postman collection/CSV cập nhật, Newman HTML reports API 2, `run-api2-special-tests.js`, `api2-special-tests-result.json`, `09-execution-and-bugs.md`, `bugs-api2.json`, 16 ảnh `hw06/evidence/bugs/BUG-CHK-*`, và `ai-audit-report.md`.
+  - Tạo Git commit `[23120183] api2: execute Postman/Newman & race suites, collect 16 bug screenshots`.

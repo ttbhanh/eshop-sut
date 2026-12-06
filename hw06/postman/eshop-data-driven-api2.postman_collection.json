@@ -1,0 +1,186 @@
+{
+  "info": {
+    "_postman_id": "eshop-hw06-23120183-data-driven-api2",
+    "name": "EShop HW06 Data-Driven Checkout (23120183)",
+    "description": "Data-driven Collection Runner / Newman showcase using CSV data file for POST /api/checkout.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const studentId = pm.environment.get(\"student_id\") || \"23120183\";",
+          "pm.request.headers.upsert({ key: \"X-Student-Id\", value: studentId });",
+          "if (!pm.collectionVariables.get(\"dd2_ts\")) { pm.collectionVariables.set(\"dd2_ts\", Date.now().toString()); }",
+          "pm.variables.set(\"dd2_email\", `ddchk_${pm.info.iteration}_${pm.collectionVariables.get(\"dd2_ts\")}@domain.com`);"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "dd2_ts",
+      "value": ""
+    },
+    {
+      "key": "dd2_token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Setup 1 - Register DD Checkout User",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/register",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "register"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"DD Checkout User\",\n  \"email\": \"{{dd2_email}}\",\n  \"password\": \"Password123!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Setup 2 - Login DD Checkout User",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/login",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{dd2_email}}\",\n  \"password\": \"Password123!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"dd2_token\", pm.response.json().token || \"\");"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Setup 3 - Add Keychron Q1 (4,000,000) to Cart",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{dd2_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/cart",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "cart"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": 5,\n  \"name\": \"Bàn phím cơ Keychron Q1\",\n  \"price\": 4000000,\n  \"quantity\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "POST /api/checkout (Data-Driven Iteration)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{dd2_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/checkout",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "checkout"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"total_amount\": {{total_amount}}, \"shipping_address\": \"{{shipping_address}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const caseId = pm.iterationData.get(\"case_id\");",
+              "const expectedStatus = Number(pm.iterationData.get(\"expected_status\"));",
+              "pm.test(`[${caseId}] X-Student-Id header is 23120183`, function () { pm.expect(pm.request.headers.get(\"X-Student-Id\")).to.eql(\"23120183\"); });",
+              "pm.test(`[${caseId}] Status code matches expected (${expectedStatus})`, function () { pm.response.to.have.status(expectedStatus); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

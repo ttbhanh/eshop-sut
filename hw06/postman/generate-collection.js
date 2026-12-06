@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const { buildApi2Folder } = require('./api2-checkout-builder');
 
 const OUT_DIR = __dirname;
 const DATA_DIR = path.join(OUT_DIR, 'data');
@@ -803,13 +804,35 @@ const masterCollection = {
     { key: 'sec03_token', value: '' },
     { key: 'sec08_created', value: '' },
     { key: 'sec08_token', value: '' },
-    { key: 'ext54_token', value: '' }
+    { key: 'ext54_token', value: '' },
+    { key: 'chk_admin_token', value: '' },
+    { key: 'chk_token', value: '' },
+    { key: 'chk_uid', value: '' },
+    { key: 'chk_last_status', value: '' },
+    { key: 'chk26_oid', value: '' },
+    { key: 'chk27a_oid', value: '' },
+    { key: 'chk27b_oid', value: '' },
+    { key: 'chk29a_token', value: '' },
+    { key: 'chk29a_uid', value: '' },
+    { key: 'chk29b_token', value: '' },
+    { key: 'chk29b_uid', value: '' },
+    { key: 'chk37_status', value: '' },
+    { key: 'chk38_status', value: '' },
+    { key: 'chk39a_token', value: '' },
+    { key: 'chk39a_uid', value: '' },
+    { key: 'chk39b_token', value: '' },
+    { key: 'chk39b_uid', value: '' },
+    { key: 'chk39_oid', value: '' },
+    { key: 'chk40_status', value: '' },
+    { key: 'chk48_pid', value: '' },
+    { key: 'chk49_pid', value: '' }
   ],
   item: [
     {
       name: 'API 1 - POST /api/register (FR-01)',
       item: [folderDomain, folderState, folderSecurity, folderSchema, folderExtended]
-    }
+    },
+    buildApi2Folder()
   ]
 };
 
@@ -886,6 +909,80 @@ const dataDrivenCollection = {
 fs.writeFileSync(
   path.join(OUT_DIR, 'eshop-data-driven-api1.postman_collection.json'),
   JSON.stringify(dataDrivenCollection, null, 2),
+  'utf8'
+);
+
+// ==========================================
+// DATA-DRIVEN COLLECTION & CSV FOR API 2 (POST /api/checkout)
+// ==========================================
+const csvApi2Rows = [
+  'case_id,total_amount,shipping_address,expected_status',
+  'DD_CHK_01,4000000,123 Le Loi Q1 TP.HCM,200',
+  'DD_CHK_02,4000000,Số 227 Nguyễn Văn Cừ Q5,200',
+  'DD_CHK_03,4000000,,400',
+  'DD_CHK_04,4000000,   ,400',
+  'DD_CHK_05,0,123 Le Loi,400',
+  'DD_CHK_06,-50000,123 Le Loi,400'
+];
+fs.writeFileSync(path.join(DATA_DIR, 'api2-checkout-data.csv'), csvApi2Rows.join('\n') + '\n', 'utf8');
+
+const dataDrivenApi2 = {
+  info: {
+    _postman_id: 'eshop-hw06-23120183-data-driven-api2',
+    name: 'EShop HW06 Data-Driven Checkout (23120183)',
+    description: 'Data-driven Collection Runner / Newman showcase using CSV data file for POST /api/checkout.',
+    schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'
+  },
+  event: [
+    {
+      listen: 'prerequest',
+      script: {
+        type: 'text/javascript',
+        exec: [
+          'const studentId = pm.environment.get("student_id") || "23120183";',
+          'pm.request.headers.upsert({ key: "X-Student-Id", value: studentId });',
+          'if (!pm.collectionVariables.get("dd2_ts")) { pm.collectionVariables.set("dd2_ts", Date.now().toString()); }',
+          'pm.variables.set("dd2_email", `ddchk_${pm.info.iteration}_${pm.collectionVariables.get("dd2_ts")}@domain.com`);'
+        ]
+      }
+    }
+  ],
+  variable: [{ key: 'dd2_ts', value: '' }, { key: 'dd2_token', value: '' }],
+  item: [
+    makeRequest({
+      name: 'Setup 1 - Register DD Checkout User',
+      body: { name: 'DD Checkout User', email: '{{dd2_email}}', password: 'Password123!' }
+    }),
+    makeRequest({
+      name: 'Setup 2 - Login DD Checkout User',
+      endpoint: '/api/login',
+      body: { email: '{{dd2_email}}', password: 'Password123!' },
+      testScript: ['pm.collectionVariables.set("dd2_token", pm.response.json().token || "");']
+    }),
+    makeRequest({
+      name: 'Setup 3 - Add Keychron Q1 (4,000,000) to Cart',
+      endpoint: '/api/cart',
+      authBearerVar: 'dd2_token',
+      body: { id: 5, name: 'Bàn phím cơ Keychron Q1', price: 4000000, quantity: 1 }
+    }),
+    makeRequest({
+      name: 'POST /api/checkout (Data-Driven Iteration)',
+      endpoint: '/api/checkout',
+      authBearerVar: 'dd2_token',
+      rawBody: '{"total_amount": {{total_amount}}, "shipping_address": "{{shipping_address}}"}',
+      testScript: [
+        'const caseId = pm.iterationData.get("case_id");',
+        'const expectedStatus = Number(pm.iterationData.get("expected_status"));',
+        'pm.test(`[${caseId}] X-Student-Id header is 23120183`, function () { pm.expect(pm.request.headers.get("X-Student-Id")).to.eql("23120183"); });',
+        'pm.test(`[${caseId}] Status code matches expected (${expectedStatus})`, function () { pm.response.to.have.status(expectedStatus); });'
+      ]
+    })
+  ]
+};
+
+fs.writeFileSync(
+  path.join(OUT_DIR, 'eshop-data-driven-api2.postman_collection.json'),
+  JSON.stringify(dataDrivenApi2, null, 2),
   'utf8'
 );
 
