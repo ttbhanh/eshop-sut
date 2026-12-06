@@ -789,3 +789,36 @@
 - **The AI output:**
   - Tạo `hw06/api3-coupons/05-schema-validation.md`: định nghĩa JSON Schema cho response tạo coupon, thực thể coupon ở `GET /api/coupons`, và error responses (`400`/`401`/`403`), cùng **4 test cases** (`TC_CPN_SC_01` → `TC_CPN_SC_04`).
   - Tạo `hw06/api3-coupons/06-generated-test-suite.md`: tổng hợp đầy đủ **52 test cases** (`TC_CPN_01` → `TC_CPN_52`, vượt mức ≥ 35 test cases/API) sẵn sàng cho bước Audit & Git commit `api3: generate`.
+
+---
+
+### Interaction #70 — API 3 (`POST /api/admin/coupons`) — Commit `api3: generate` & Giai đoạn Audit (52 Test Cases)
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 20:26 +07:00`
+- **Your prompt:**
+  > `OK`
+- **The AI output:**
+  - Tạo Git commit `b7e0979` (`[23120183] api3: generate 52 test cases step-by-step (POST /api/admin/coupons)`) cho 6 tài liệu Bước 1–5 và `ai-audit-report.md`.
+  - Tạo tài liệu Audit `hw06/api3-coupons/07-audit-review.md` đánh giá 52 test cases AI sinh theo `README.md` (`FR-17`, `FR-12`, `FR-09`, `SEC-02`–`SEC-05`) & `api_specification.md`: **37 `VALID` (71.2%)**, **0 `INVALID` (0.0%)**, **15 `INCOMPLETE` (28.8%)** (`TC_CPN_02`, `04`, `09`, `12`, `16`–`17`, `20`, `22`, `26`, `31`, `34`, `37`, `44`, `46`–`47`), đồng thời chốt Test Oracle chuẩn và gợi ý các góc nhìn còn thiếu cho giai đoạn **Extend (≥ 5 Human Test Cases)**.
+
+---
+
+### Interaction #71 — API 3 (`POST /api/admin/coupons`) — Rà soát các Test Oracle cần chốt đối chiếu `README.md`
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 20:38 +07:00`
+- **Your prompt:**
+  > `Tôi vừa bổ sung các test case mở rộng, hãy liệt kê các oracle cần chốt để tránh hiểu nhầm readme`
+- **The AI output:**
+  - Đối chiếu trực tiếp `hw06/api3-coupons/human-review.md` (5 ca mở rộng `TC_CPN_53`–`57` và lưu ý ở Mục 3), `07-audit-review.md`, `README.md` (`FR-09`, `FR-12`, `FR-17`, `SEC-04`) và `api_specification.md` (Mục 5.1, 5.2, 6.4).
+  - Liệt kê các nhóm Oracle cần chốt rõ để không hiểu nhầm hoặc áp đặt ngoài đặc tả `README.md`: (1) route alias `POST /api/coupons` vs `POST /api/admin/coupons` (`TC_CPN_56`); (2) biên ngày *"trước `expired_at`"* và lệch múi giờ UTC/`+07:00` (`TC_CPN_54`, `37`); (3) thời điểm ghi nhận `coupon_usage` (`apply-coupon` vs `checkout`) & cách truyền JWT/`user_id` (`TC_CPN_55`, `53`, `57`); (4) các ca AI kỳ vọng vượt quá chữ nghĩa `README.md` cần hạ về quan sát/đa nhánh (`TC_CPN_17` `percent=150`, `TC_CPN_34` hoa/thường, `TC_CPN_26` số thập phân `1.5`, `TC_CPN_12` hoa/thường `type`, `TC_CPN_44` `SEC-04` API vs UI); (5) hành vi `fixed > total_amount` (`FR-09`).
+
+---
+
+### Interaction #72 — API 3 (`POST /api/admin/coupons`) — Chốt Audit (`5c825eb`) & Hoàn thiện Giai đoạn Extend (58 Test Cases)
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 20:50 +07:00`
+- **Your prompt:**
+  > `OK`
+- **The AI output:**
+  - Cập nhật `hw06/api3-coupons/07-audit-review.md` theo đúng biên bản chốt `README.md` (`TC_CPN_12`, `17`, `26`, `34`, `44`) cùng Mục 4 review 5 ca trong `human-review.md` và gợi ý ca thứ 6 (`TC_CPN_58`); tạo Git commit `5c825eb` (`[23120183] api3: audit 52 AI test cases and review human extended cases`).
+  - Tạo `hw06/api3-coupons/08-extended-test-cases.md` chuẩn hóa **6 test cases mở rộng** (`TC_CPN_53` → `TC_CPN_58`) kèm phân tích chi tiết *"Vì sao AI bỏ sót"* (Mục 6.3), nâng tổng bộ test suite API 3 lên **58 test cases** (`TC_CPN_01` → `TC_CPN_58`) sẵn sàng giai đoạn Execute (`api3: extend` commit).
