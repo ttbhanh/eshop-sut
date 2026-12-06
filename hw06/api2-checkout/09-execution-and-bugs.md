@@ -78,7 +78,20 @@ Truy vấn trực tiếp `backend/database.sqlite` sau khi chạy Newman xác nh
 
 ---
 
-## 4. Báo cáo Lỗi Chi tiết (Bug Reports cho API 2)
+## 4. Báo cáo Lỗi Chi tiết (Bug Reports & GitHub Issues)
+
+Toàn bộ **8 lỗi** của API 2 đã được đăng tải lên GitHub Issues (kèm 16 ảnh bằng chứng `hw06/evidence/bugs/BUG-CHK-*` hiển thị trực tiếp trong từng Issue):
+
+| Bug ID | GitHub Issue | Link |
+| :--- | :---: | :--- |
+| `BUG-CHK-01` | `#10` | https://github.com/faker26052005-lgtm/eshop-sut-hw06/issues/10 |
+| `BUG-CHK-02` | `#11` | https://github.com/faker26052005-lgtm/eshop-sut-hw06/issues/11 |
+| `BUG-CHK-03` | `#12` | https://github.com/faker26052005-lgtm/eshop-sut-hw06/issues/12 |
+| `BUG-CHK-04` | `#13` | https://github.com/faker26052005-lgtm/eshop-sut-hw06/issues/13 |
+| `BUG-CHK-05` | `#14` | https://github.com/faker26052005-lgtm/eshop-sut-hw06/issues/14 |
+| `BUG-CHK-06` | `#15` | https://github.com/faker26052005-lgtm/eshop-sut-hw06/issues/15 |
+| `BUG-CHK-07` | `#16` | https://github.com/faker26052005-lgtm/eshop-sut-hw06/issues/16 |
+| `BUG-CHK-08` | `#17` | https://github.com/faker26052005-lgtm/eshop-sut-hw06/issues/17 |
 
 ### `BUG-CHK-01` — `POST /api/checkout` tin tưởng hoàn toàn `total_amount` từ client, cho phép thanh toán đơn 4.000.000 ₫ với giá `1 ₫`, `0 ₫`, số âm, `"abc"`, `null`, `1e308`
 - **Severity:** Critical (Security / Business Logic) | **Requirement:** `FR-08`
