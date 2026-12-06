@@ -540,3 +540,68 @@
 - **The AI output:**
   - Xác nhận file `hw06/api1-register/created-issues.json` ghi nhận đủ 9 GitHub Issues `#1` → `#9` (`https://github.com/faker26052005-lgtm/eshop-sut-hw06/issues/1` → `9`).
   - Cập nhật bảng liên kết GitHub Issues vào `hw06/api1-register/09-execution-and-bugs.md`.
+
+---
+
+### Interaction #47 — Commit link Issues API 1 & Bắt đầu API 2 (`POST /api/checkout`) — Bước 1: Spec Analysis
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 17:44 +07:00`
+- **Your prompt:**
+  > `OK` *(commit cập nhật GitHub Issues của API 1 và bắt đầu API 2 — Bước 1 Spec Analysis)*
+- **The AI output:**
+  - Tạo Git commit `2e5bb69` (`[23120183] api1: link created GitHub Issues #1-#9 to bug report`).
+  - Tạo tài liệu `hw06/api2-checkout/01-spec-analysis.md`: phân tích đặc tả `POST /api/checkout` (`FR-08`) từ `api_specification.md` và `README.md`, bao gồm contract, ràng buộc `total_amount` & `shipping_address`, mô hình 4 trạng thái giỏ hàng/đơn hàng, bảo mật (`SEC-02`, `SEC-04`, `SEC-05`, Price Tampering, Mass Assignment `user_id`/`status`) và 4 khoảng trống đặc tả cho bước Audit.
+
+---
+
+### Interaction #48 — API 2 (`POST /api/checkout`) — Bước 2: Domain Partitions & BVA
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 17:55 +07:00`
+- **Your prompt:**
+  > `Sang bước 2`
+- **The AI output:**
+  - Tạo tài liệu `hw06/api2-checkout/02-domain-partitions.md` gồm bảng phân vùng tương đương (EP) & giá trị biên (BVA) cho `total_amount`, `shipping_address` (áp dụng nguyên tắc không giới hạn độ dài của `README.md`), và cấu trúc payload (`{}`, malformed JSON, array `[]`, primitive).
+  - Sinh **21 test cases** độc lập (`TC_CHK_DP_01` → `TC_CHK_DP_21`: 4 valid + 17 invalid/tampering/robustness).
+
+---
+
+### Interaction #49 — API 2 (`POST /api/checkout`) — Bước 3: State Transitions
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 17:57 +07:00`
+- **Your prompt:**
+  > `Tiếp tục`
+- **The AI output:**
+  - Tạo tài liệu `hw06/api2-checkout/03-state-transitions.md` mô hình hóa 6 trạng thái chuyển đổi liên quan tới giỏ hàng và vòng đời đơn hàng (`FR-07`, `FR-08`, `FR-10`).
+  - Sinh **9 test cases** độc lập (`TC_CHK_ST_01` → `TC_CHK_ST_09`): giỏ trống bị chặn, checkout tạo đơn `pending` & xóa giỏ hàng, chặn double checkout, gộp số lượng sản phẩm trùng (`FR-07`), chuyển tiếp/hủy đơn theo máy trạng thái `FR-10` (`pending`/`confirmed`/`shipping`/`canceled`), checkout lỗi giữ nguyên giỏ, cô lập giỏ hàng giữa 2 user, và checkout mới độc lập sau khi hủy đơn.
+
+---
+
+### Interaction #50 — API 2 (`POST /api/checkout`) — Bước 4: Security Testing (`SEC-01`–`SEC-07` & `FR-08`)
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 18:00 +07:00`
+- **Your prompt:**
+  > `Tiếp tục bước 4`
+- **The AI output:**
+  - Tạo tài liệu `hw06/api2-checkout/04-security.md` ánh xạ `SEC-01`–`SEC-07` và quy tắc nghiệp vụ `FR-08`/`FR-10`/`FR-18` lên `POST /api/checkout`.
+  - Sinh **12 test cases** bảo mật (`TC_CHK_SEC_01` → `TC_CHK_SEC_12`): JWT auth (`missing`, `malformed`, `tampered`, `alg: none`), sửa `total_amount` & giá sản phẩm trong giỏ (`Price Tampering`), Mass Assignment (`user_id`, `status="delivered"`), IDOR đọc/hủy đơn người khác, Stored XSS trong `shipping_address`, SQL Injection và Object Injection.
+
+---
+
+### Interaction #51 — API 2 (`POST /api/checkout`) — Bước 5: Schema Validation & Tổng hợp Test Suite
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 18:01 +07:00`
+- **Your prompt:**
+  > `tiếp luôn`
+- **The AI output:**
+  - Tạo `hw06/api2-checkout/05-schema-validation.md`: định nghĩa JSON Schema cho response `POST /api/checkout`, đối tượng đơn hàng ở `GET /api/orders/my-orders`, response lỗi `4xx`, và **4 test cases** (`TC_CHK_SC_01` → `TC_CHK_SC_04`).
+  - Tạo `hw06/api2-checkout/06-generated-test-suite.md`: tổng hợp đầy đủ **46 test cases** (`TC_CHK_01` → `TC_CHK_46`, vượt mức ≥ 35 test cases/API) sẵn sàng cho bước Audit & Git commit `api2: generate`.
+
+---
+
+### Interaction #52 — Git Commit bước Generate cho API 2 (`POST /api/checkout`)
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 18:03 +07:00`
+- **Your prompt:**
+  > `Tạo git commit`
+- **The AI output:**
+  - Stage và tạo Git commit cho bước Generate của API 2 (`hw06/api2-checkout/01..06` và `hw06/reports/ai-audit-report.md`): `[23120183] api2: generate 46 test cases step-by-step (POST /api/checkout)`.
