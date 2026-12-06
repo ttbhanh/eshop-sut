@@ -845,3 +845,14 @@
 - **The AI output:**
   - Lưu chuẩn hóa đủ **16 ảnh bằng chứng** (`hw06/evidence/bugs/BUG-CPN-01-header.jpg` → `BUG-CPN-08.png`), đồng bộ đuôi `.jpg` cho `BUG-CPN-04.jpg` trong `hw06/api3-coupons/bugs-api3.json`.
   - Chạy kiểm tra `create-github-issues.js hw06/api3-coupons/bugs-api3.json --dry-run` xác nhận cả 8/8 bugs đều gắn đủ 16 link `raw.githubusercontent.com` hợp lệ, sẵn sàng tạo Git commit `api3: execute`, push lên GitHub và tạo Issues.
+
+---
+
+### Interaction #75 — API 3 (`POST /api/admin/coupons`) — Liên kết GitHub Issues `#18`–`#25` & Chuẩn bị Các Hạng mục Tổng kết
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 22:41 +07:00`
+- **Your prompt:**
+  > `OK`
+- **The AI output:**
+  - Đối chiếu `hw06/api3-coupons/created-issues.json`, cập nhật đầy đủ liên kết GitHub Issues **`#18`–`#25`** vào `hw06/api3-coupons/09-execution-and-bugs.md`, tạo Git commit liên kết Issues cho API 3.
+  - Tổng hợp lộ trình hoàn tất các hạng mục còn lại của HW06 (`CI/CD GitHub Actions` 2 mẫu Pass/Fail trên toàn bộ suite 3 API, thiết kế `Agent Skill` + pseudocode, `AI Critique` 200–300 từ, file Excel Test Cases, Báo cáo chính MD/PDF, `git log` và đóng gói `.zip`).
