@@ -11,3 +11,6 @@ Thumbs.db
 # Environment secrets
 .env
 .env.local
+
+# Large raw Newman JSON summaries
+hw06/reports/*-summary.json

@@ -286,3 +286,225 @@
   > `Hãy tạo commit trước`
 - **The AI output:**
   - Stage và tạo Git commit cho bước Extend của API 1 (`hw06/api1-register/human-review.md`, `hw06/api1-register/08-extended-test-cases.md`, và `hw06/reports/ai-audit-report.md`): `[23120183] api1: extend test suite with 6 human test cases`.
+
+---
+
+### Interaction #24 — API 1 (`POST /api/register`) — Thực thi Postman/Newman & Báo cáo Lỗi
+- **Name of the AI tool:** Antigravity (Gemini 4 Neon)
+- **Date and time:** `2026-12-06 16:04 +07:00`
+- **Your prompt:**
+  > `Bắt đầu thực thi api 1`
+- **The AI output:**
+  - Tạo Postman Environment (`hw06/postman/eshop-local.postman_environment.json`), script sinh Collection (`hw06/postman/generate-collection.js`), Master Collection đủ 56 test cases (`hw06/postman/eshop-hw06-23120183.postman_collection.json`) với Collection-level Pre-request Script gắn `X-Student-Id: 23120183` & `console.log`, và Data-Driven Collection + CSV (`hw06/postman/eshop-data-driven-api1.postman_collection.json`, `hw06/postman/data/api1-register-data.csv`).
+  - Khởi chạy backend tại `http://localhost:3000` và chạy Newman xuất HTML reports (`hw06/reports/newman-api1-report.html`, `hw06/reports/newman-api1-datadriven-report.html`) và JSON summary (`hw06/reports/newman-api1-summary.json`):
+    - Master Suite: 56 logical TCs (**17 Passed**, **39 Failed**); 84 HTTP requests (0 lỗi mạng); 222 assertions (182 passed, 40 failed).
+    - Data-Driven Suite: 8 iterations (**2 Passed**, **6 Failed**); 16 assertions (10 passed, 6 failed).
+  - Truy vấn trực tiếp `backend/database.sqlite` xác minh lỗi `SEC-01` (mật khẩu lưu plaintext) và đối chiếu `backend/server.js`.
+  - Lập báo cáo thực thi & 9 Bug Reports chi tiết (`BUG-REG-01` → `BUG-REG-09`, bao gồm các bug phát hiện nhờ Human Extend `TC_REG_53A`, `TC_REG_54`, `TC_REG_55A`, `TC_REG_56`) tại `hw06/api1-register/09-execution-and-bugs.md`.
+
+---
+
+### Interaction #25 — Hướng dẫn thu thập bằng chứng & giải đáp về Postman CLI
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 16:32 +07:00`
+- **Your prompt:**
+  > `Hướng dẫn lấy bằng chứng, có postman cli thay vì ui không`
+- **The AI output:**
+  - Kiểm tra trên máy: hiện đã cài `newman` (`AppData\Roaming\npm\newman.ps1`), chưa cài `postman` CLI.
+  - Giải thích có Postman CLI (`postman`), nhưng bài tập yêu cầu dùng **Newman** (`newman run ...`) để xuất HTML report, và bản thân Newman đã là CLI chạy được không cần UI; tuy nhiên để đáp ứng an toàn tuyệt đối tiêu chí *"console screenshot from your pre-request script"* ở Mục 11, hướng dẫn cả cách lấy bằng chứng thuần CLI (`newman --verbose` / `curl`) lẫn cách chụp nhanh Postman Console trên Desktop UI.
+  - Liệt kê hướng dẫn chi tiết cách chụp/lưu đầy đủ các loại bằng chứng cho HW06 (Header `X-Student-Id`, Newman localhost output, ảnh lỗi trên GitHub Issues, CI/CD 2 runs, sơ đồ tự vẽ).
+
+---
+
+### Interaction #26 — Đánh giá tính hợp lệ của Newman CLI screenshot và kiểm kê bằng chứng hiện có
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 16:37 +07:00`
+- **Your prompt:**
+  > `Đối với yêu cầu của bài tập thì chụp màn hình newman cli pre-request có đáp ứng đủ không, hiện tại thì có thể lấy được tới bằng chứng ào`
+- **The AI output:**
+  - Phân tích Mục 11 (*Anti-AI-Cheat Constraints*): Newman CLI in `console.log` của pre-request script + request headers chứng minh được về mặt kỹ thuật, nhưng vì Mục 11 tách riêng dòng *"console screenshot from your pre-request script"* và *"The Newman run output..."*, nên an toàn nhất là chụp thêm Postman Console trên Postman App (hoặc dùng cả Newman `--verbose` và Postman Console).
+  - Kiểm kê chính xác các bằng chứng đã có/lấy được ngay sau khi xong API 1 (HTML reports, Newman CLI localhost, console pre-request, ảnh chụp 9 bugs API 1 & tạo GitHub Issues) so với các bằng chứng phải đợi sau khi xong API 2, API 3, CI/CD và Agent Skill.
+
+---
+
+### Interaction #27 — Hướng dẫn từng bước thực hiện lấy bằng chứng cho API 1
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 16:40 +07:00`
+- **Your prompt:**
+  > `Bắt đầu hướng dẫn thực hiện lấy các bằng chứng`
+- **The AI output:**
+  - Cung cấp quy trình 4 bước chi tiết để thu thập bằng chứng cho API 1 và lưu vào `hw06/evidence/`: (1) khởi chạy `backend/server.js` tại `localhost:3000`; (2) chụp Postman Console / Newman CLI hiển thị `X-Student-Id: 23120183` từ Pre-request Script; (3) chụp output Newman khớp `localhost:3000` và trang Summary của `newman-api1-report.html`; (4) chụp bằng chứng từng lỗi `BUG-REG-01` → `BUG-REG-09` (từ tab Failed Tests của Newman HTML report + câu truy vấn SQLite cho `BUG-REG-05`), mở Issues trên GitHub kèm ảnh đính kèm và chụp lại trang GitHub Issues.
+
+---
+
+### Interaction #28 — Hướng dẫn cài đặt Postman Desktop trên Windows
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 16:43 +07:00`
+- **Your prompt:**
+  > `Cài postman desktop như thế nào`
+- **The AI output:**
+  - Kiểm tra hệ thống xác nhận chưa cài Postman Desktop và đã có sẵn `winget.exe`.
+  - Hướng dẫn 2 cách cài đặt trên Windows (`winget install -e --id Postman.Postman` hoặc tải trực tiếp từ `https://www.postman.com/downloads/`) kèm lưu ý đăng nhập để sử dụng đầy đủ tính năng Workspace/Runner/Monitor/Mock Server và gọi trực tiếp `localhost:3000`.
+
+---
+
+### Interaction #29 — Cài đặt Postman Desktop qua winget
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 16:45 +07:00`
+- **Your prompt:**
+  > `Bắt đầu cài postman`
+- **The AI output:**
+  - Thực thi `winget install -e --id Postman.Postman --accept-source-agreements --accept-package-agreements`, tải và cài đặt thành công **Postman Desktop v12.39.6**.
+
+---
+
+### Interaction #30 — Kiểm tra và lưu bằng chứng Postman Console (`X-Student-Id: 23120183`)
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 16:54 +07:00`
+- **Your prompt:**
+  > `[Đính kèm ảnh chụp Postman Desktop & Postman Console cho TC_REG_01]`
+- **The AI output:**
+  - Xác nhận ảnh chụp đạt chuẩn Mục 11 (*Anti-AI-Cheat Constraints*): hiển thị rõ Environment `EShop Local Environment (23120183)`, request `POST http://localhost:3000/api/register`, log `[Pre-request] X-Student-Id: "23120183"`, Request Header `X-Student-Id: "23120183"`, và kết quả `Test Results 3/3`.
+  - Lưu ảnh bằng chứng vào `hw06/evidence/01-prerequest-console-postman.jpg`.
+
+---
+
+### Interaction #31 — Xác nhận tiếp tục lấy bằng chứng Newman CLI & GitHub Issues cho API 1
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 16:55 +07:00`
+- **Your prompt:**
+  > `1`
+- **The AI output:**
+  - Cung cấp checklist lệnh chạy Newman CLI hiển thị `http://localhost:3000` và hướng dẫn trích xuất ảnh minh họa từ tab **Failed Tests** của `newman-api1-report.html` + câu truy vấn SQLite để mở 9 GitHub Issues (`BUG-REG-01` → `BUG-REG-09`) kèm ảnh chụp đính kèm.
+
+---
+
+### Interaction #32 — Kiểm tra và lưu ảnh chạy Backend + Newman CLI trên máy sinh viên
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 16:59 +07:00`
+- **Your prompt:**
+  > `[Đính kèm ảnh chụp 2 Terminal: Backend localhost:3000 & Newman CLI output]`
+- **The AI output:**
+  - Xác nhận ảnh chụp cho thấy server `node server.js` chạy tại `http://localhost:3000` (kèm stack trace `TypeError` của `BUG-REG-06`) và Newman CLI báo cáo tới failure thứ 40 (`TC_REG_55A`, `TC_REG_56`).
+  - Lưu ảnh vào `hw06/evidence/02-server-and-newman-failures.jpg` và gợi ý chụp thêm 1 tấm gọn hơn hiển thị trọn bảng Summary + hostname `http://localhost:3000` trong cùng khung hình.
+
+---
+
+### Interaction #33 — Lưu ảnh bằng chứng Newman CLI Summary khớp `http://localhost:3000` (API 1)
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 17:01 +07:00`
+- **Your prompt:**
+  > `[Đính kèm ảnh chụp Newman CLI --reporter-cli-no-failures]`
+- **The AI output:**
+  - Xác nhận ảnh chụp hiển thị trọn vẹn trong 1 khung hình: lệnh `newman run`, pre-request log `X-Student-Id: 23120183`, URL `http://localhost:3000/...`, assertion `[Global] X-Student-Id header attached (23120183)`, và toàn bộ bảng summary (`84 requests`, `222 assertions`, `40 failed`).
+  - Lưu ảnh vào `hw06/evidence/03-newman-api1-summary-localhost.jpg`.
+
+---
+
+### Interaction #34 — Tạo script tự động mở GitHub Issues bằng Access Token cục bộ
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 17:02 +07:00`
+- **Your prompt:**
+  > `Hãy tạo giúp tôi gh issues bằng access token của gh`
+- **The AI output:**
+  - Kiểm tra biến môi trường xác nhận chưa có `GITHUB_TOKEN` / `GH_TOKEN` và lưu ý không dán token bí mật trực tiếp vào khung chat.
+  - Tạo file dữ liệu `hw06/api1-register/bugs-api1.json` (9 bugs `BUG-REG-01` → `BUG-REG-09`) và script `hw06/scripts/create-github-issues.js` (hỗ trợ `--dry-run`, chống tạo trùng lặp theo Bug ID, tự động nhúng ảnh từ `hw06/evidence/bugs/` khi đã push lên nhánh `main`).
+
+---
+
+### Interaction #35 — Hướng dẫn cách lấy nhanh 9 ảnh chụp lỗi (`BUG-REG-01` → `BUG-REG-09`)
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 17:06 +07:00`
+- **Your prompt:**
+  > `Cách lấy 9 ảnh issue`
+- **The AI output:**
+  - Tạo sẵn thư mục `hw06/evidence/bugs/`.
+  - Hướng dẫn lấy nhanh 9 ảnh trực tiếp từ tab **Failed Tests** trong `hw06/reports/newman-api1-report.html` (mở từng case đại diện `TC_REG_27`/`14`/`21`/`32`/`38[3]`/`46`/`53A`/`44[3]`/`39[3]` kèm lệnh SQLite cho `BUG-REG-05`) và lưu đúng tên `BUG-REG-01.png` → `BUG-REG-09.png`.
+
+---
+
+### Interaction #36 — Kiểm tra và lưu ảnh bằng chứng `BUG-REG-01.png`
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 17:13 +07:00`
+- **Your prompt:**
+  > `[Đính kèm ảnh chụp TC_REG_27 - Empty JSON body {}]`
+- **The AI output:**
+  - Xác nhận ảnh chụp `TC_REG_27` hiển thị rõ `POST http://localhost:3000/api/register`, `X-Student-Id: 23120183`, Request Body `{}` và Response Code `200 - OK`.
+  - Lưu ảnh vào `hw06/evidence/bugs/BUG-REG-01.png` và lưu ý với các lỗi lộ dữ liệu (`BUG-REG-05`, `06`, `08`, `09`) cần chụp thấy thêm phần `RESPONSE BODY`.
+
+---
+
+### Interaction #37 — Lưu 4 ảnh bằng chứng `BUG-REG-02`, `BUG-REG-03`, `BUG-REG-04`, `BUG-REG-07`
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 17:17 +07:00`
+- **Your prompt:**
+  > `[Đính kèm 4 ảnh chụp TC_REG_14, TC_REG_21, TC_REG_32, TC_REG_53A]`
+- **The AI output:**
+  - Phân loại và lưu 4 ảnh chuẩn xác vào `hw06/evidence/bugs/`: `BUG-REG-02.png` (`TC_REG_14`), `BUG-REG-03.png` (`TC_REG_21`), `BUG-REG-04.png` (`TC_REG_32`), và `BUG-REG-07.png` (`TC_REG_53A`).
+
+---
+
+### Interaction #38 — Lưu ảnh bằng chứng `BUG-REG-05.png` (`SEC-01` lộ plaintext password)
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 17:18 +07:00`
+- **Your prompt:**
+  > `[Đính kèm ảnh chụp TC_REG_38 [Step 3] - GET /api/users/me]`
+- **The AI output:**
+  - Xác nhận ảnh chụp hiển thị rõ `GET http://localhost:3000/api/users/me`, `X-Student-Id: 23120183` và `RESPONSE BODY` lộ nguyên `"password": "Password123!"`.
+  - Lưu ảnh vào `hw06/evidence/bugs/BUG-REG-05.png`.
+
+---
+
+### Interaction #39 — Lưu ảnh bằng chứng `BUG-REG-06.png` (`HTTP 500` & `TypeError` stack trace)
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 17:21 +07:00`
+- **Your prompt:**
+  > `Tôi đã tách evidence thành 2 ảnh khác nhau do quá dài` *(kèm ảnh `RESPONSE BODY` của `TC_REG_46`)*
+- **The AI output:**
+  - Xác nhận ảnh chụp hiển thị rõ `REQUEST BODY`, `Content-Type: text/html`, và `RESPONSE BODY` chứa `TypeError: Cannot destructure property 'name' of 'req.body' as it is undefined`.
+  - Lưu ảnh vào `hw06/evidence/bugs/BUG-REG-06.png`.
+
+---
+
+### Interaction #40 — Lưu phần đầu ảnh `BUG-REG-06-header.png` và hỗ trợ nhúng nhiều ảnh vào Issue
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 17:22 +07:00`
+- **Your prompt:**
+  > `[Đính kèm ảnh phần trên của TC_REG_46: 500 Internal Server Error + Content-Type: text/plain]`
+- **The AI output:**
+  - Lưu ảnh phần đầu vào `hw06/evidence/bugs/BUG-REG-06-header.png`.
+  - Cập nhật `hw06/scripts/create-github-issues.js` và `hw06/api1-register/bugs-api1.json` để hỗ trợ nhúng nhiều ảnh theo thứ tự (`screenshots` array) trong cùng một GitHub Issue.
+
+---
+
+### Interaction #41 — Lưu 2 phần ảnh bằng chứng `BUG-REG-08` (Stored XSS `TC_REG_44 [Step 3]`)
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 17:23 +07:00`
+- **Your prompt:**
+  > `[Đính kèm 2 ảnh phần đầu & phần RESPONSE BODY của TC_REG_44 [Step 3]]`
+- **The AI output:**
+  - Lưu 2 ảnh vào `hw06/evidence/bugs/BUG-REG-08-header.png` và `hw06/evidence/bugs/BUG-REG-08.png`.
+  - Cập nhật `hw06/api1-register/bugs-api1.json` để Issue `BUG-REG-08` hiển thị đủ cả 2 ảnh.
+
+---
+
+### Interaction #42 — Lưu 2 phần ảnh bằng chứng `BUG-REG-09` (`SEC-03` Broken Access Control)
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 17:24 +07:00`
+- **Your prompt:**
+  > `[Đính kèm 2 ảnh phần đầu & phần RESPONSE BODY của TC_REG_39 [Step 3]]`
+- **The AI output:**
+  - Lưu 2 ảnh vào `hw06/evidence/bugs/BUG-REG-09-header.png` và `hw06/evidence/bugs/BUG-REG-09.png`, hoàn tất trọn bộ ảnh bằng chứng cho cả 9 bugs của API 1.
+  - Cập nhật `hw06/api1-register/bugs-api1.json` để Issue `BUG-REG-09` nhúng đủ cả 2 ảnh.
+
+---
+
+### Interaction #43 — Git Commit bước Execute & Bug Evidence cho API 1 (`POST /api/register`)
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-06 17:26 +07:00`
+- **Your prompt:**
+  > `commit`
+- **The AI output:**
+  - Cập nhật `.gitignore` bỏ qua `hw06/reports/*-summary.json`, khôi phục `backend/database.sqlite` về trạng thái gốc.
+  - Stage toàn bộ Postman Collection/Environment/CSV, Newman HTML Reports, `09-execution-and-bugs.md`, `bugs-api1.json`, `create-github-issues.js`, 15 ảnh bằng chứng trong `hw06/evidence/` và `ai-audit-report.md`.
+  - Tạo Git commit `[23120183] api1: execute Postman/Newman suites, collect evidence & bug reports`.
