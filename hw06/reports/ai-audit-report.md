@@ -908,3 +908,24 @@
   > *(Người dùng upload ảnh chụp Newman Run Dashboard của toàn bộ 3 API)*
 - **The AI output:**
   - Lưu ảnh chụp vào `hw06/evidence/04-newman-master-summary.jpg` (`449` requests, `796` assertions / `119` failed, `0` lỗi script), cập nhật tham chiếu trong `hw06/reports/postman-features-and-master-run.md` và commit vào Git.
+
+---
+
+### Interaction #81 — Lập Kế hoạch Từng bước Thiết lập CI/CD Pipeline & 2 Sample Commits
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-08 21:44 +07:00`
+- **Your prompt:**
+  > `Trước tiên hãy lập cho tôi kế hoạch từng bước để có được pipeline và sample commit`
+- **The AI output:**
+  - Thiết kế kế hoạch 5 bước chi tiết cho Giai đoạn 2 (`CI/CD GitHub Actions`): chiến lược giữ nguyên SUT & bộ master `165` TCs kết hợp `eshop-ci-suite.postman_collection.json` làm cổng CI, kiểm thử cục bộ trước mỗi lần push, trình tự tách 2 lần push độc lập cho **Sample Commit 1 (All-Passing)** và **Sample Commit 2 (1-Failing `TC_CPN_53`)**, thu thập link + ảnh chụp Actions và hoàn thiện `hw06/reports/cicd-report.md`.
+
+---
+
+### Interaction #82 — Tạo GitHub Actions Workflow & Sample Commit 1 (All-Passing `50/50`)
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-08 21:54 +07:00`
+- **Your prompt:**
+  > `OK`
+- **The AI output:**
+  - Tạo `.github/workflows/api-tests.yml` (Ubuntu + Node 20 + backend `localhost:3000` + Newman `htmlextra` + upload artifact) và `hw06/postman/generate-ci-suite.js` sinh `hw06/postman/eshop-ci-suite.postman_collection.json` bao phủ cả 3 API kèm `X-Student-Id: 23120183`.
+  - Kiểm chứng cục bộ đạt **100% PASS** (`25` requests, `50/50` assertions pass, `0` failed, exit code `0`); khôi phục `backend/database.sqlite` và tạo **Sample Commit 1**.
