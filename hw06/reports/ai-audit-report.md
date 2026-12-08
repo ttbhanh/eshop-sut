@@ -1005,3 +1005,14 @@
 - **The AI output:**
   - Cập nhật `hw06/agent-skill/design-and-pseudocode.md`, `generator_pseudocode.py`, và `SKILL.md` loại bỏ hoàn toàn bước cấp GitHub token, `gh auth`, `git push`, và `create-github-issues.js`.
   - Skill kết thúc sạch sẽ ở đầu ra cục bộ (`01`–`09-*.md`, `bugs.json`, `newman-*.html`, ảnh `BUG-*.png` chụp headless, và `ai-audit-report.md`), đồng thời kiểm tra cú pháp Python hợp lệ và commit lên Git.
+
+---
+
+### Interaction #90 — Kiểm tra & Liên kết Sơ đồ Agent Skill Tự vẽ (`diagram.png`)
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-08 23:20 +07:00`
+- **Your prompt:**
+  > `Tôi đã vẽ xong diagram cho agent flow ở evidence`
+- **The AI output:**
+  - Kiểm tra trực tiếp file ảnh tự vẽ `hw06/evidence/Agent-skill-flow-diagram-self-drawing/diagram.png` xác nhận khớp hoàn toàn với kiến trúc tự hành (vòng lặp `INVALID || INCOMPLETE` quay lại review, điều kiện `VALID` đi tiếp sang dựng môi trường/thực thi/xuất báo cáo cục bộ, và ghi log hành động ở mọi bước).
+  - Liên kết ảnh sơ đồ vào `hw06/agent-skill/design-and-pseudocode.md` và commit lên Git.

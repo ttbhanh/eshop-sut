@@ -3,11 +3,11 @@
 - **Student ID:** `23120183`
 - **Bloom-AI Level:** `G9.5 (Create)` — Mục 7 (`Agent Skill`), Mục 11 (`Anti-AI-Cheat Constraints`) & Mục 14 (`Submission Regulations`)
 - **Chế độ vận hành thiết kế (Quyết định kiến trúc của sinh viên):** **Autonomous Local End-to-End** — chạy hoàn toàn tự động từ đầu đến cuối trên môi trường cục bộ, không cần con người can thiệp giữa chừng và **không phụ thuộc GitHub Token hay gọi GitHub API**, xuất trực tiếp toàn bộ báo cáo & ảnh bằng chứng cục bộ.
-- **Artifacts đi kèm trong `hw06/agent-skill/`:**
+- **Artifacts đi kèm trong `hw06/agent-skill/` & `hw06/evidence/`:**
   1. [`design-and-pseudocode.md`](./design-and-pseudocode.md) — Kiến trúc tự hành khép kín 6 khối (local-only).
   2. [`generator_pseudocode.py`](./generator_pseudocode.py) — Mã giả Python 3 đầy đủ (đã kiểm tra cú pháp bằng `ast.parse`).
   3. [`SKILL.md`](./SKILL.md) — Định nghĩa Agent Skill tái sử dụng được ở chế độ tự hành thuần cục bộ.
-  4. `agent-skill-diagram.png` *(do sinh viên **tự thiết kế và tự vẽ**, không sinh bằng AI theo Mục 7 & 11)*.
+  4. [`diagram.png`](../evidence/Agent-skill-flow-diagram-self-drawing/diagram.png) *(sơ đồ luồng do sinh viên **tự thiết kế và tự vẽ**, đáp ứng Mục 7 & 11)*.
 
 ---
 
@@ -37,9 +37,9 @@
 
 ---
 
-## 3. Gợi ý Cấu trúc để Sinh viên Tự vẽ Diagram (`agent-skill-diagram.png`)
+## 3. Sơ đồ Luồng Tự vẽ (`diagram.png`) & Đối chiếu Thành phần
 
-Theo quy định Anti-AI-Cheat (Mục 7 & 11), sơ đồ vẫn **do bạn tự thiết kế và tự vẽ** thành file PNG `hw06/agent-skill/agent-skill-diagram.png`. Với kiến trúc chạy tự hành xuất báo cáo cục bộ, sơ đồ của bạn chỉ gồm luồng khép kín trên máy:
+Sơ đồ luồng tự thiết kế và tự vẽ của sinh viên đã được lưu tại [`hw06/evidence/Agent-skill-flow-diagram-self-drawing/diagram.png`](../evidence/Agent-skill-flow-diagram-self-drawing/diagram.png), khớp với luồng xử lý tự hành trên:
 - **Điểm vào (Start):** `Target API + Spec Files (README.md, api_spec, db)` → `Pre-flight Check (Local tools only, không đọc server.js)`.
 - **Vòng lặp tự kiểm duyệt (Self-Correction Loop):**
   `Step-by-Step Generator` → `Autonomous Critic Agent (so với README)` → Khối điều kiện `INVALID == 0 && INCOMPLETE == 0?` *(No → Auto-Repair; Yes → đi tiếp)* → `Adversarial Extender (≥ 5 Edge TCs)`.
