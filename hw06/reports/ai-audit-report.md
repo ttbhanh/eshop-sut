@@ -1016,3 +1016,16 @@
 - **The AI output:**
   - Kiểm tra trực tiếp file ảnh tự vẽ `hw06/evidence/Agent-skill-flow-diagram-self-drawing/diagram.png` xác nhận khớp hoàn toàn với kiến trúc tự hành (vòng lặp `INVALID || INCOMPLETE` quay lại review, điều kiện `VALID` đi tiếp sang dựng môi trường/thực thi/xuất báo cáo cục bộ, và ghi log hành động ở mọi bước).
   - Liên kết ảnh sơ đồ vào `hw06/agent-skill/design-and-pseudocode.md` và commit lên Git.
+
+
+---
+
+### Interaction #91 — Hoàn thiện AI Critique (200–300 từ, MD + PDF) & Workbook Excel Tổng hợp 165 Test Cases (`Phase 3b`)
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-08 23:29 +07:00`
+- **Your prompt:**
+  > `OK` *(xác nhận triển khai Phase 3b: AI Critique 200–300 từ và Excel Workbook tổng hợp 165 test cases + 25 bugs)*
+- **The AI output:**
+  - Viết `hw06/reports/ai-critique.md` trả lời đủ 3 câu hỏi mục 10 dựa trên dẫn chứng thực tế từ 3 API (`TC_REG_10`, `TC_CHK_02`/`04`–`12`, `TC_REG_38`, `TC_CHK_47`, `BUG-REG-05`, `BUG-REG-07`, `BUG-CHK-01`, `BUG-CHK-04`, `BUG-CPN-06`–`08`); kiểm tra tự động đạt chính xác **239 từ nội dung** / **242 từ toàn văn bản** (`270`/`272` theo tách `\w+`), nằm trọn trong khoảng `200–300` từ.
+  - Kết xuất `hw06/reports/ai-critique.pdf` bằng Microsoft Edge headless và kiểm tra trực quan trang PDF.
+  - Xây dựng `hw06/reports/HW06_23120183_API_TestCases.xlsx` (5 sheet: `Summary` dùng công thức `COUNTIF`/`COUNTIFS`/`SUM` động, `API1_Register` 56 TCs, `API2_Checkout` 51 TCs, `API3_Coupons` 58 TCs, `Bugs_GitHub_Issues` 25 bugs kèm hyperlink GitHub Issue `#1`–`#25`); đối chiếu tự động khớp `100%` (`148` AI + `17` Human Extend = `165` TCs; `62 PASS` / `103 FAIL`; `25 Bugs`).
