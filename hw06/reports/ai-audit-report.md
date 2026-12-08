@@ -856,3 +856,35 @@
 - **The AI output:**
   - Đối chiếu `hw06/api3-coupons/created-issues.json`, cập nhật đầy đủ liên kết GitHub Issues **`#18`–`#25`** vào `hw06/api3-coupons/09-execution-and-bugs.md`, tạo Git commit liên kết Issues cho API 3.
   - Tổng hợp lộ trình hoàn tất các hạng mục còn lại của HW06 (`CI/CD GitHub Actions` 2 mẫu Pass/Fail trên toàn bộ suite 3 API, thiết kế `Agent Skill` + pseudocode, `AI Critique` 200–300 từ, file Excel Test Cases, Báo cáo chính MD/PDF, `git log` và đóng gói `.zip`).
+
+---
+
+### Interaction #76 — Rà soát Toàn bộ Workspace đối chiếu Yêu cầu Nộp bài `2026.HW06.API Testing_En.pdf`
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-08 21:13 +07:00`
+- **Your prompt:**
+  > `Rà soát lại nội dung các phần còn thiếu`
+- **The AI output:**
+  - Kiểm tra toàn bộ cây thư mục `eshop-sut-hw06/hw06/`, `git status`, `git log` (17 commits sạch sẽ từ `2f9bf2b` → `6b4d821`) và đối chiếu từng mục trong `2026.HW06.API Testing_En.pdf` (Mục 6–15).
+  - Xác nhận phần cốt lõi 3 API (`148` AI TCs + `17` Extend TCs = `165` TCs; `25` GitHub Issues `#1`–`#25` với 44 ảnh lỗi) đã hoàn tất; liệt kê đầy đủ 9 hạng mục còn thiếu / cần hoàn chỉnh trước khi đóng gói `.zip` nộp Moodle.
+
+---
+
+### Interaction #77 — Lập Kế hoạch Thực hiện Toàn bộ Các Phần Còn Thiếu (5 Giai đoạn)
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-08 21:19 +07:00`
+- **Your prompt:**
+  > `Lập kế hoạch thực hiện toàn bộ các phần còn thiếu`
+- **The AI output:**
+  - Kiểm tra công cụ sẵn có trên máy (`Python 3.10.11`, `Microsoft Edge` headless PDF) và lập kế hoạch **5 Giai đoạn** hoàn thiện toàn bộ các hạng mục còn thiếu của HW06 (`Master Newman Run & Postman Features`, `CI/CD GitHub Actions` 2 commits Pass/1-Fail, `Agent Skill Design & Pseudocode` + hướng dẫn tự vẽ PNG, `AI Critique` 200–300 từ & `Excel Workbook`, `Main Report MD/PDF` + `AI Audit MD/PDF` + `README.md` + `git-commit-log.txt` + đóng gói `.zip`).
+
+---
+
+### Interaction #78 — Giai đoạn 1: Chạy Master Newman Toàn Suite 3 API & Chốt Postman Features
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-08 21:33 +07:00`
+- **Your prompt:**
+  > `Bắt đầu phần 1`
+- **The AI output:**
+  - Kiểm tra cách ly dữ liệu giữa API 1, API 2 và API 3, rồi chạy gộp toàn bộ `eshop-hw06-23120183.postman_collection.json` qua Newman trên `http://localhost:3000` (`449` requests, `796` assertions / `119` failed, `0` lỗi script), xuất `hw06/reports/newman-master-report.html`.
+  - Tạo `hw06/reports/postman-features-and-master-run.md` tổng hợp số liệu Master Newman, Data-Driven (`3` CSV) và liệt kê đầy đủ 8 tính năng Postman/Newman đã áp dụng; khôi phục `backend/database.sqlite` chuẩn bị commit Giai đoạn 1.
