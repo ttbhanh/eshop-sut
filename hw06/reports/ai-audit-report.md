@@ -888,3 +888,23 @@
 - **The AI output:**
   - Kiểm tra cách ly dữ liệu giữa API 1, API 2 và API 3, rồi chạy gộp toàn bộ `eshop-hw06-23120183.postman_collection.json` qua Newman trên `http://localhost:3000` (`449` requests, `796` assertions / `119` failed, `0` lỗi script), xuất `hw06/reports/newman-master-report.html`.
   - Tạo `hw06/reports/postman-features-and-master-run.md` tổng hợp số liệu Master Newman, Data-Driven (`3` CSV) và liệt kê đầy đủ 8 tính năng Postman/Newman đã áp dụng; khôi phục `backend/database.sqlite` chuẩn bị commit Giai đoạn 1.
+
+---
+
+### Interaction #79 — Giải đáp Yêu cầu Ảnh Bằng chứng cho Bước Master Newman Run
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-08 21:38 +07:00`
+- **Your prompt:**
+  > `Có cần thiết phải có ảnh minh chứng cho bước chạy vừa rồi không?`
+- **The AI output:**
+  - Đối chiếu Mục 11 (`Anti-AI-Cheat Constraints`) và Mục 14 (`Submission Regulations`) trong `2026.HW06.API Testing_En.pdf`: phân tích ảnh đã đủ về mặt bắt buộc (`01-prerequest-console-postman.jpg`, `03-newman-api1-summary-localhost.jpg`, file `newman-master-report.html`) và đề xuất 1 ảnh tóm tắt Dashboard `newman-master-report.html` (tùy chọn) để báo cáo PDF trực quan hơn trước khi chuyển sang ảnh bắt buộc của CI/CD và Agent Skill.
+
+---
+
+### Interaction #80 — Lưu Ảnh Bằng chứng Master Newman Dashboard (`04-newman-master-summary.jpg`)
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-08 21:41 +07:00`
+- **Your prompt:**
+  > *(Người dùng upload ảnh chụp Newman Run Dashboard của toàn bộ 3 API)*
+- **The AI output:**
+  - Lưu ảnh chụp vào `hw06/evidence/04-newman-master-summary.jpg` (`449` requests, `796` assertions / `119` failed, `0` lỗi script), cập nhật tham chiếu trong `hw06/reports/postman-features-and-master-run.md` và commit vào Git.

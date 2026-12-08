@@ -4,6 +4,7 @@
 - **Master Collection:** [`hw06/postman/eshop-hw06-23120183.postman_collection.json`](../postman/eshop-hw06-23120183.postman_collection.json)
 - **Environment:** [`hw06/postman/eshop-local.postman_environment.json`](../postman/eshop-local.postman_environment.json)
 - **Master HTML Report:** [`hw06/reports/newman-master-report.html`](./newman-master-report.html)
+- **Summary Dashboard Evidence:** [`hw06/evidence/04-newman-master-summary.jpg`](../evidence/04-newman-master-summary.jpg)
 - **Target SUT:** `http://localhost:3000` (`backend/server.js`, DB khởi tạo sạch trước lượt chạy)
 
 ---
