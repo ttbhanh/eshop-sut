@@ -940,3 +940,14 @@
 - **The AI output:**
   - Lưu ảnh chụp Actions Run #1 (`11da621`, `50/50` assertions pass) vào `hw06/evidence/cicd/01-ci-all-pass.png`.
   - Sinh lại `hw06/postman/eshop-ci-suite.postman_collection.json` với cờ `--include-failing-bug` (thêm `TC_CPN_53` kiểm tra biên `min_order_amount = 300000 >= 300000`), kiểm chứng cục bộ đạt đúng **`54` assertions / `1` failed** (`exit code 1`), khôi phục `backend/database.sqlite` và tạo **Sample Commit 2**.
+
+---
+
+### Interaction #84 — Lưu Ảnh CI Run #2 (1 Fail) & Hoàn thiện Báo cáo CI/CD (`cicd-report.md`)
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-08 22:12 +07:00`
+- **Your prompt:**
+  > `https://github.com/faker26052005-lgtm/eshop-sut-hw06/actions/runs/48088924932` *(kèm ảnh chụp GitHub Actions Run #2)*
+- **The AI output:**
+  - Lưu ảnh chụp Actions Run #2 (`71b6703`, `54` assertions / `1` failed ở `TC_CPN_53`) vào `hw06/evidence/cicd/02-ci-one-fail.png`.
+  - Viết hoàn chỉnh báo cáo `hw06/reports/cicd-report.md` kèm link 2 commits, link 2 Actions runs và 2 ảnh minh chứng; đặt lại cổng CI về trạng thái All-Passing (`0` fail) cho commit tiếp theo.
