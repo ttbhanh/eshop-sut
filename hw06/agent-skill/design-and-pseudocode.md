@@ -1,52 +1,52 @@
-# Thiết kế Agent Skill: AI-Driven API Test Generator (`eshop-api-test-generator`)
+# Thiết kế Agent Skill Tự động Hoàn toàn: Autonomous AI API Test Generator (`eshop-api-test-generator`)
 
 - **Student ID:** `23120183`
 - **Bloom-AI Level:** `G9.5 (Create)` — Mục 7 (`Agent Skill`), Mục 11 (`Anti-AI-Cheat Constraints`) & Mục 14 (`Submission Regulations`)
-- **Mục tiêu thiết kế:** Tự động hóa có kỷ luật quy trình sinh, tự rà soát, phối hợp Human Review, biên dịch Postman/Newman, thực thi và lập báo cáo lỗi cho bất kỳ API nào của SUT EShop dựa trên đặc tả (`README.md` + `api_specification.md` + `database.js`).
+- **Chế độ vận hành thiết kế (Quyết định kiến trúc của sinh viên):** **Autonomous End-to-End (Chạy tự động một mạch, không dừng chờ con người can thiệp giữa chừng)** — chỉ cần cấp đầu vào là tên endpoint mục tiêu + tài liệu đặc tả (và đăng nhập sẵn `gh auth login` trên máy nếu bật tự động đẩy GitHub Issues).
 - **Artifacts đi kèm trong `hw06/agent-skill/`:**
-  1. [`design-and-pseudocode.md`](./design-and-pseudocode.md) — Tài liệu kiến trúc thiết kế & mô tả luồng dữ liệu.
-  2. [`generator_pseudocode.py`](./generator_pseudocode.py) — Mã giả thuật toán bằng Python 3 (đã kiểm tra cú pháp hợp lệ).
-  3. [`SKILL.md`](./SKILL.md) — Định nghĩa Agent Skill tái sử dụng được theo chuẩn Antigravity Skill (YAML frontmatter + quy trình 5 pha bắt buộc).
-  4. `agent-skill-diagram.png` *(do sinh viên **tự thiết kế quyết định kiến trúc và tự vẽ bằng tay**, không sinh bằng AI theo quy định Mục 7 & 11)*.
+  1. [`design-and-pseudocode.md`](./design-and-pseudocode.md) — Kiến trúc tự động khép kín 6 khối + cơ chế Critic Self-Audit & Pre-flight Auth.
+  2. [`generator_pseudocode.py`](./generator_pseudocode.py) — Mã giả Python 3 cho toàn bộ pipeline không cần con người (đã kiểm tra cú pháp hợp lệ bằng `ast.parse`).
+  3. [`SKILL.md`](./SKILL.md) — Định nghĩa Agent Skill tái sử dụng được ở chế độ tự hành.
+  4. `agent-skill-diagram.png` *(do sinh viên **tự thiết kế và tự vẽ**, không sinh bằng AI theo Mục 7 & 11)*.
 
 ---
 
-## 1. Động lực & Bài học Thiết kế (Từ thực nghiệm 3 API)
+## 1. Giải quyết Các Nút Thắt Khi Tự Động Hóa 100% (Không Dừng Chờ Con Người)
 
-Khi dùng AI theo kiểu prompt đơn lẻ (*"hãy sinh toàn bộ test case cho API X"*), AI thường mắc 5 nhóm sai lầm lặp lại đã ghi nhận trong bài làm:
-1. **Tự bịa ràng buộc (`Invented Constraints`):** Suy diễn sai giới hạn `255` ký tự từ `FR-15` sang `FR-01` (`TC_REG_10`), hoặc tự đặt thuộc tính `stock` không có trong hệ thống (`TC_CHK_49`), hoặc tự áp trần `<= 100%` không có trong `FR-17` (`TC_CPN_17`).
-2. **Vi phạm *Single-Fault Assumption* & gộp biến thể:** Nhồi hai tham số lỗi vào cùng 1 request khiến validation đầu chặn mất payload sau (`TC_CPN_46`), hoặc viết `"null / 123"` làm mơ hồ assertion khi tự động hóa (`TC_CPN_09`, `16`, `26`).
-3. **Bỏ sót hậu kiểm dữ liệu (`Missing Read-After-Write Verification`):** Chỉ assert HTTP `200`/`201` mà không gọi `GET` để phát hiện việc server lưu sai (`total_amount = 1`), làm mất ký tự UTF-8/chuỗi dài, hoặc dùng falsy `|| 1` biến `0` thành `1`.
-4. **Bỏ sót trạng thái liên kết chéo & concurrency:** Bỏ qua race condition song song (`TC_CHK_47`), tương tác chéo giữa các endpoint (`FR-17` tạo mã → `FR-09` áp dụng biên `>=` & `max_uses_per_user`, route alias `/api/coupons` ở `FR-12`).
-5. **Đọc mã nguồn quá sớm (`Spec-Leak Bias`):** Nếu đọc `backend/server.js` trước khi chốt Test Oracle, AI sẽ chiều theo lỗi của code hiện tại thay vì bám sát đặc tả `README.md`.
+Chuyển từ quy trình có điểm dừng con người sang **pipeline tự hành hoàn toàn** đòi hỏi xử lý triệt để 4 nút thắt kỹ thuật sau:
 
-Vì vậy, kiến trúc Agent Skill được thiết kế theo **Pipeline 6 Khối có Cổng Kiểm soát Con người (Human-in-the-Loop Gate)** và nguyên tắc **Black-Box First / `README.md` as Source of Truth**.
+| Nút thắt truyền thống | Giải pháp Tự động hóa trong Skill |
+| :--- | :--- |
+| **1. AI tự sinh & tự tin tưởng test mình viết (Confirmational Bias)** | Tách thành **2 vai trò độc lập (`Generator` vs `Critic/Self-Auditor`)**: khối Critic chỉ nhận `README.md` + danh sách test thô (bị ẩn tư duy của Generator), tự động chấm `VALID / INVALID / INCOMPLETE`, cắt bỏ ràng buộc bịa ngoài `README.md`, tách input gộp, chèn bước `GET` hậu kiểm, lặp sửa tối đa `MAX_ITERS = 2` tới khi `INVALID == 0` & `INCOMPLETE == 0`. |
+| **2. Thiếu góc nhìn nâng cao ở bước Extend** | Thêm khối **`AdversarialExtender`** chạy sau Critic với các heuristic chuyên biệt: *Concurrency Race (`Promise.all`)*, *Cross-Endpoint Coupling (`FR-17 → FR-09`)*, *Off-by-one (`>` vs `>=`, `<` vs `<=`)*, *Header/Route Alias Security (`FR-12`, `X-Student-Id`)* → tự sinh ≥ 5 ca nâng cao + giải thích nguyên nhân Stage 2 bỏ sót. |
+| **3. Chụp ảnh bằng chứng lỗi từ báo cáo HTML** | Sau khi Newman xuất `newman-apiX-report.html`, khối **`HeadlessScreenshotter`** tự dùng trình duyệt headless (`Playwright` / `msedge --headless --screenshot`) mở báo cáo HTML tại các request lỗi (`BUG-*`) và chụp tự động thành `BUG-XXX.png` không cần chụp tay. |
+| **4. Cấp GitHub Token tạo Issues tự động** | **Pre-flight Check 1 lần trước khi chạy Skill:** Dùng sẵn `gh auth login` (lưu bảo mật trong Windows Credential Manager, Skill tự gọi `gh auth token`) hoặc biến môi trường phiên `$env:GITHUB_TOKEN` (nếu thiếu token → tự động chuyển sang chế độ `--dry-run` xuất file Markdown lỗi cục bộ mà không bị kẹt/crash). |
 
----
-
-## 2. Kiến trúc 6 Khối Chức năng & Luồng Dữ liệu
-
-| Thứ tự | Thành phần (Module) | Đầu vào (Inputs) | Cơ chế xử lý & Luật bảo vệ (Guardrails) | Đầu ra (Outputs) |
-| :---: | :--- | :--- | :--- | :--- |
-| **1** | **`SpecParser & ConstraintExtractor`** | `README.md` (`FR-*`, `SEC-*`), `api_specification.md`, `database.js` (chỉ đọc schema bảng) | Trích xuất endpoint, method, header bắt buộc (`X-Student-Id`, `Authorization`), danh sách tham số và **duy nhất** các ràng buộc có ghi trong `README.md`. Đánh dấu rõ *Spec Gaps* (vd. `code` unlimited length, `status 200 vs 201`) để không bịa oracle. **Cấm đọc `backend/server.js` ở bước này.** | `ApiSpecModel` (JSON/dataclass chuẩn hóa) |
-| **2** | **`MultiTechniqueSynthesizer`** *(Step-by-step)* | `ApiSpecModel` | Sinh test tuần tự qua 4 bộ sinh độc lập (tối thiểu ≥ 35 TCs/API):<br>• **2A Domain/BVA:** áp dụng *Single-Fault Assumption*, tách riêng `null`, sai kiểu, biên dưới/trên.<br>• **2B State Transitions:** mô hình Pre-state → Event → Post-state + bước `GET` verify DB/API.<br>• **2C Security (`SEC-01`–`07`):** Auth/JWT, RBAC (`FR-12`), XSS, SQLi, IDOR, Mass Assignment, Object Injection.<br>• **2D Schema Contract:** kiểm tra JSON structure, `Content-Type`, cấm lộ field nhạy cảm / stack trace. | `RawGeneratedSuite` (`≥ 35 TCs`) + các file `01..06-*.md` |
-| **3** | **`OracleConsistencyChecker`** *(Pre-Audit)* | `RawGeneratedSuite`, `ApiSpecModel` | Tự rà trước khi đưa cho người dùng: phát hiện các câu kỳ vọng mơ hồ (`"hoặc"`, `"tùy chọn"`), phát hiện ràng buộc không có trong `README.md`, và đảm bảo các ca ghi DB đều có bước `GET` đối chiếu. Gắn cờ cần hỏi con người. | `PreAuditedSuite` + `SpecAmbiguityQuestions` |
-| **4** | **`HumanAuditAndExtendGate`** *(Blocking Gate)* | `PreAuditedSuite` + phản hồi sinh viên | **Dừng chờ con người duyệt:** Gán nhãn `VALID / INVALID / INCOMPLETE`, chốt các Oracle vùng xám theo đúng chữ nghĩa `README.md`, tiếp nhận tối thiểu **≥ 5 Human Extended Test Cases** (tập trung concurrency, cross-endpoint, boundary nghiệp vụ) kèm phân loại lý do AI bỏ sót (`Model limitations`, `Prompt quality`, `Characteristics of the API`). | `FinalTestSuite` (`07-audit-review.md`, `08-extended-test-cases.md`) |
-| **5** | **`PostmanCompiler & NewmanExecutor`** | `FinalTestSuite`, `eshop-local.postman_environment.json` | Sinh Collection v2.1 chuẩn + file CSV Data-Driven, tự gắn Collection `prerequest` thêm **`X-Student-Id: <StudentID>`**, chạy Newman thực tế trên `http://localhost:3000` (tách DB sạch cho mỗi lượt chạy), kết hợp script song song (`Promise.all`) và truy vấn kiểm tra SQLite. | `*.postman_collection.json`, `*.csv`, `newman-*.html`, `*-summary.json` |
-| **6** | **`BugClassifier & AuditLogger`** | Newman failures, `backend/server.js` *(chỉ đọc sau khi Execute)*, `ai-audit-report.md` | Gom nhóm assertion lỗi theo nguyên nhân gốc rễ (sau khi đọc `server.js` xác định dòng code lỗi), sinh `09-execution-and-bugs.md` & `bugs.json` + tạo GitHub Issues (có ảnh bằng chứng). Tự động nối bản ghi tương tác (`Name`, `Date/Time +07:00`, `Prompt`, `Output`) vào `ai-audit-report.md` sau mỗi pha. | `09-execution-and-bugs.md`, `bugs.json`, GitHub Issues, `ai-audit-report.md` |
+*(Lưu ý tuân thủ quy định Mục 2 & 6 cho 3 API chính thức của HW06: kết quả nộp của 3 API trong bài tập đã được sinh viên thực hiện đầy đủ các bước Human Review, tự bổ sung test cases và tự chụp/duyệt bằng chứng; bản Skill tự hành này phục vụ yêu cầu thiết kế Create level G9.5 ở Mục 7 cho khả năng tái sử dụng tự động trên các API khác).*
 
 ---
 
-## 3. Hướng dẫn Cấu trúc để Sinh viên Tự vẽ Diagram (`agent-skill-diagram.png`)
+## 2. Kiến trúc 6 Khối Tự hành Khép kín (Autonomous Pipeline)
 
-Theo quy định Anti-AI-Cheat (Mục 7 & 11), sơ đồ kiến trúc trong báo cáo **phải do bạn tự quyết định bố cục và tự vẽ** (Draw.io / Excalidraw / PowerPoint / Figma), lưu thành file PNG `hw06/agent-skill/agent-skill-diagram.png`.
+| Khối | Thành phần | Cơ chế thực thi tự động (Zero-Intervention) | Đầu ra |
+| :---: | :--- | :--- | :--- |
+| **0** | **`PreflightEnvCheck`** | Kiểm tra tồn tại `README.md`, `api_specification.md`, `newman`; kiểm tra `gh auth status` / `GITHUB_TOKEN` để xác định mode `online-publish` hay `local-dry-run`. | `RuntimeContext` |
+| **1** | **`SpecParser & ConstraintGuard`** | Trích xuất endpoint, method, tham số, ràng buộc **chỉ từ `README.md`** và cấu trúc bảng từ `database.js`. **Chặn truy cập `backend/server.js`** để giữ kiểm thử hộp đen thuần túy. | `ApiSpecModel` |
+| **2** | **`StepByStepGenerator`** | Gọi 4 bộ sinh tuần tự: Domain/BVA (Single-Fault), State Transitions (FSM), Security (`SEC-01`–`07`, `FR-12`), Schema Validation (`>= 35` TCs). | `RawSuite` (`01`–`06`) |
+| **3** | **`AutonomousCritic & AdversarialExtender`** | **(3A) Critic Loop:** Rà soát từng TC đối chiếu `ApiSpecModel`, gán `VALID/INVALID/INCOMPLETE`, tự sửa lỗi tự bịa giới hạn / gộp input / thiếu `GET` verify.<br>**(3B) Extender:** Sinh thêm `>= 5` TCs góc cạnh (Race, Cross-FR, Alias Route) + phân tích lý do bỏ sót. | `AuditedExtendedSuite` (`07`–`08`) |
+| **4** | **`PostmanCompiler & HeadlessExecutor`** | Biên dịch Collection v2.1 (pre-request gắn `X-Student-Id`) + CSV Data-Driven → khởi động sạch `node backend/server.js` trên `localhost:3000` → chạy Newman + `Promise.all` race test + truy vấn SQLite → **headless browser tự chụp `BUG-*.png`** từ HTML report → dừng server & khôi phục `database.sqlite`. | `*.json`, `*.csv`, `newman-*.html`, `BUG-*.png` |
+| **5** | **`RootCauseDiagnostician & Publisher`** | Lúc này mới đọc `backend/server.js` để đối chiếu stack/dòng code gây lỗi → gom nhóm thành `09-execution-and-bugs.md` + `bugs.json` → (nếu `online-publish`) tự `git commit`, `git push`, chạy `create-github-issues.js` và gắn link Issue ngược lại vào báo cáo → ghi tự động toàn bộ tiến trình vào `ai-audit-report.md`. | `09-execution-and-bugs.md`, `bugs.json`, GitHub Issues, `ai-audit-report.md` |
 
-Gợi ý danh sách các thành phần dữ liệu từ kiến trúc trên để bạn sắp xếp trên sơ đồ:
-- **Khối đầu vào (bên trái):** `README.md (SRS)`, `api_specification.md`, `database.js` (không nối `server.js` vào nhánh Generate!).
-- **Luồng xử lý trung tâm (từ trên xuống hoặc trái sang phải):**
-  1. `1. Spec Parser & Constraint Guard`
-  2. `2. Step-by-Step Test Generator` (4 nhánh con: `Domain/BVA` | `State FSM` | `Security SEC-01..07` | `Schema`)
-  3. `3. Oracle Self-Checker` → **Cổng quyết định kim cương:** `Human Audit & Extend Gate` *(nhãn `VALID/INVALID/INCOMPLETE` + `≥ 5 Human TCs`)*
-  4. `4. Postman/CSV Compiler` *(gắn Pre-request `X-Student-Id`)* → `5. Newman & Parallel Runner (localhost:3000)` + `SQLite Check`
-  5. `6. Bug Analyzer & Reporter` *(lúc này mới tham chiếu `backend/server.js` để tìm Root Cause)* → `bugs.json / GitHub Issues`
-- **Khối xuyên suốt (đặt ở cạnh dưới hoặc bên phải nối với mọi bước AI):** `AI Audit Auto-Logger` ghi liên tục vào `ai-audit-report.md`.
+---
+
+## 3. Gợi ý Cấu trúc để Sinh viên Tự vẽ Diagram (`agent-skill-diagram.png`)
+
+Theo quy định Anti-AI-Cheat (Mục 7 & 11), sơ đồ vẫn **do bạn tự thiết kế và tự vẽ** thành file PNG `hw06/agent-skill/agent-skill-diagram.png`. Với lựa chọn **chạy tự động hoàn toàn không cần con người**, sơ đồ của bạn nên thể hiện rõ các khối khác biệt sau:
+- **Điểm vào (Start):** `Target API + Spec Files (README.md, api_spec, db)` + `Pre-flight Check (gh auth / local mode)` *(không đọc `server.js`)*.
+- **Vòng lặp tự kiểm duyệt (Self-Correction Loop — điểm nhấn chính thay cho bước dừng con người):**
+  `Step-by-Step Generator` → `Autonomous Critic Agent (so với README)` → Khối điều kiện `INVALID == 0 && INCOMPLETE == 0?` *(nếu No → quay vòng Auto-Repair; nếu Yes → đi tiếp)* → `Adversarial Extender (≥ 5 Edge TCs)`.
+- **Nhánh biên dịch & thực thi tự động:**
+  `Postman/CSV Compiler (X-Student-Id)` → `Local SUT Server + Newman + Concurrency Runner` → `Headless Screenshotter (HTML → BUG-*.png)` + `SQLite Inspector`.
+- **Nhánh chẩn đoán & xuất bản cuối:**
+  *(Mở khóa đọc `backend/server.js`)* → `Root-Cause Clustering` → `bugs.json & 09-report.md` → `Git Push + GitHub Issue Publisher (gh auth)` → `End`.
+- **Thanh ghi log chạy ngầm song song:** `AI Audit Auto-Logger` → `ai-audit-report.md`.

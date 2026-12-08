@@ -1,14 +1,16 @@
 """
-Pseudocode for the AI-Driven API Test Generator Agent Skill (HW06 - G9.5 Create Level)
+Pseudocode for the Autonomous AI-Driven API Test Generator Agent Skill (HW06 - G9.5 Create Level)
+Mode: Zero-Human-Intervention End-to-End Pipeline
 Author: Student ID 23120183
-Target SUT: EShop (Node.js/Express + SQLite)
 
-Key Architectural Rules Encoded:
-1. README.md is the sole Source of Truth for business constraints (no invented limits).
-2. Black-box first: DO NOT inspect backend/server.js until AFTER Execute completes.
-3. Step-by-step synthesis across 4 techniques (>= 35 TCs/API), preserving Single-Fault Assumption.
-4. Blocking Human-in-the-Loop Gate (Audit VALID/INVALID/INCOMPLETE + >= 5 Human Extend TCs).
-5. Automatic attachment of X-Student-Id header & continuous logging to ai-audit-report.md.
+Key Architectural Decisions:
+1. Fully autonomous: NO blocking human pause between Spec -> Generate -> Audit -> Extend -> Execute -> Report.
+2. Critic-Loop replaces manual review pause: an isolated Critic agent checks generated TCs against
+   README.md (Source of Truth) and auto-repairs INVALID/INCOMPLETE cases until clean.
+3. Black-box constraint preserved: backend/server.js is LOCKED until AFTER Newman execution finishes.
+4. Automated evidence capture: headless browser screenshots failing request cards from Newman HTML.
+5. Token hygiene: pre-flight reads pre-authenticated OS credential helper (`gh auth token` or env)
+   only when publishing GitHub Issues, falling back cleanly to `--dry-run` if offline.
 """
 
 from dataclasses import dataclass, field
@@ -16,226 +18,222 @@ from typing import List, Dict, Optional, Tuple
 
 
 @dataclass
+class RuntimeConfig:
+    target_endpoint: str
+    student_id: str
+    base_url: str = "http://localhost:3000"
+    max_critic_iters: int = 2
+    publish_github_issues: bool = False  # Set automatically by preflight check (gh auth / env token)
+
+
+@dataclass
 class ParameterSpec:
     name: str
     required: bool
     data_type: str
-    constraints: List[str]          # Only rules explicitly stated in README.md
-    max_length: Optional[int] = None  # None when README.md specifies no limit
+    constraints: List[str]
+    max_length: Optional[int] = None
 
 
 @dataclass
 class ApiSpecModel:
     endpoint: str
     method: str
-    pool: str                       # "Pool A" | "Pool B" | "Pool C"
-    feature_ids: List[str]          # e.g. ["FR-17", "FR-12"]
+    pool: str
+    feature_ids: List[str]
     auth_required: bool
-    required_role: Optional[str]    # e.g. "admin" or None
+    required_role: Optional[str]
     params: List[ParameterSpec]
-    related_endpoints: List[str]    # e.g. GET /api/coupons, POST /api/apply-coupon
-    security_rules: List[str]       # Applicable subset of SEC-01..SEC-07
-    spec_gaps: List[str]            # Ambiguities (e.g. status 200 vs 201)
+    related_endpoints: List[str]
+    security_rules: List[str]
+    spec_gaps: List[str]
 
 
 @dataclass
 class TestCase:
     tc_id: str
-    group: str                      # "Domain/BVA" | "State" | "Security" | "Schema" | "Extend"
+    group: str
     title: str
     steps: List[Dict]
     expected_oracle: str
     read_after_write_check: Optional[str] = None
-    audit_status: str = "PENDING"   # "VALID" | "INVALID" | "INCOMPLETE"
-    audit_note: str = ""
-    missed_reason: str = ""         # Used for Extended TCs (Mục 6.3)
+    audit_status: str = "PENDING"        # "VALID" | "INVALID" | "INCOMPLETE"
+    audit_reason: str = ""
+    missed_reason: str = ""              # For Adversarial Extender TCs
 
 
 # ==============================================================================
-# STAGE 1: SPEC PARSING & CONSTRAINT GUARD (No server.js access!)
+# STAGE 0: PRE-FLIGHT ENV & AUTH CHECK (Runs once at start, never prompts mid-run)
 # ==============================================================================
-def parse_api_specification(
-    target_endpoint: str,
-    readme_text: str,
-    api_spec_text: str,
-    db_schema_text: str,
-) -> ApiSpecModel:
-    """
-    Extracts structured API contract strictly from README.md (SRS), api_specification.md,
-    and table column names from database.js without inventing undocumented constraints.
-    """
-    endpoint_meta = extract_endpoint_contract(api_spec_text, target_endpoint)
-    srs_rules = extract_matching_fr_and_sec(readme_text, endpoint_meta.feature_ids)
-    table_columns = extract_table_columns(db_schema_text, endpoint_meta.entity)
+def preflight_runtime_check(target_endpoint: str, student_id: str) -> RuntimeConfig:
+    """Checks dependencies and pre-authenticated GitHub credentials without prompting chat."""
+    verify_files_exist(["README.md", "api_specification.md", "backend/database.js", "backend/server.js"])
+    verify_cli_available(["node", "newman"])
 
-    params: List[ParameterSpec] = []
-    for field_name in endpoint_meta.request_fields:
-        explicit_constraints = lookup_srs_constraints(srs_rules, field_name)
-        explicit_max_len = lookup_explicit_max_length(srs_rules, field_name)  # None unless stated
-        params.append(
-            ParameterSpec(
-                name=field_name,
-                required=is_required_in_srs(srs_rules, field_name),
-                data_type=infer_type(endpoint_meta, field_name, table_columns),
-                constraints=explicit_constraints,
-                max_length=explicit_max_len,
-            )
-        )
-
-    spec_gaps = detect_spec_gaps(endpoint_meta, srs_rules, table_columns)
-    return ApiSpecModel(
-        endpoint=target_endpoint,
-        method=endpoint_meta.method,
-        pool=endpoint_meta.pool,
-        feature_ids=endpoint_meta.feature_ids,
-        auth_required=endpoint_meta.requires_auth or ("FR-12" in srs_rules),
-        required_role="admin" if "FR-12" in srs_rules else None,
-        params=params,
-        related_endpoints=find_coupled_endpoints(api_spec_text, srs_rules),
-        security_rules=map_applicable_sec_rules(srs_rules, endpoint_meta),
-        spec_gaps=spec_gaps,
+    # Prefer OS-stored GitHub CLI credentials (`gh auth login`) or session env `GITHUB_TOKEN`
+    gh_token = resolve_preauth_github_token()  # returns None if offline/unauthenticated
+    return RuntimeConfig(
+        target_endpoint=target_endpoint,
+        student_id=student_id,
+        publish_github_issues=(gh_token is not None),
     )
 
 
 # ==============================================================================
-# STAGE 2: STEP-BY-STEP TEST CASE SYNTHESIS (4 TECHNIQUES)
+# STAGE 1: SPEC PARSING (Black-Box Lock: server.js is NOT read here)
 # ==============================================================================
-def synthesize_domain_and_bva(spec: ApiSpecModel) -> List[TestCase]:
-    """Enforces Single-Fault Assumption and keeps null/type/empty cases strictly separate."""
-    cases: List[TestCase] = []
-    cases.extend(build_valid_baseline_and_boundaries(spec))
+def parse_api_spec_blackbox(config: RuntimeConfig) -> ApiSpecModel:
+    readme = read_file("README.md")
+    api_spec = read_file("api_specification.md")
+    db_schema = read_file("backend/database.js")
 
-    for param in spec.params:
-        if param.required:
-            cases.append(build_single_fault_case(spec, param.name, omit_key=True))
-        if param.data_type == "string":
-            for bad_val, label in [("", "empty"), ("   ", "whitespace"), (None, "null"), (12345, "number")]:
-                cases.append(build_single_fault_case(spec, param.name, override=bad_val, tag=label))
-            if param.max_length is None:
-                # Explicitly test large length as VALID (200/201) + read-after-write check
-                cases.append(build_unlimited_length_case(spec, param.name, length=256))
-            else:
-                cases.append(build_single_fault_case(spec, param.name, override="X" * (param.max_length + 1)))
-        elif param.data_type == "number":
-            cases.extend(build_numeric_boundary_faults(spec, param))
-        elif param.data_type == "enum":
-            cases.extend(build_enum_faults(spec, param))
+    contract = extract_endpoint_contract(api_spec, config.target_endpoint)
+    srs_rules = extract_fr_and_sec_rules(readme, contract.feature_ids)
+    columns = extract_table_columns(db_schema, contract.entity)
 
-    cases.extend(build_payload_structural_faults(spec))  # {}, malformed JSON, []
-    return cases
-
-
-def synthesize_state_transitions(spec: ApiSpecModel) -> List[TestCase]:
-    """Models Pre-state -> Action -> Post-state with follow-up GET verification."""
-    fsm = extract_state_machine(spec)
-    cases: List[TestCase] = []
-    for transition in fsm.transitions:
-        tc = build_state_chain_case(spec, transition)
-        tc.read_after_write_check = select_verify_endpoint(spec.related_endpoints)
-        cases.append(tc)
-    cases.append(build_failed_request_no_partial_state_case(spec))
-    cases.append(build_duplicate_submission_case(spec))
-    return cases
-
-
-def synthesize_security_cases(spec: ApiSpecModel) -> List[TestCase]:
-    """Covers JWT validation, RBAC role escalation, IDOR, Stored XSS, SQLi, Mass Assignment."""
-    cases: List[TestCase] = []
-    if spec.auth_required:
-        cases.extend([
-            build_auth_case(spec, mode="missing_header", expected=401),
-            build_auth_case(spec, mode="malformed_header", expected=[401, 403]),
-            build_auth_case(spec, mode="tampered_sig", expected=[401, 403]),
-            build_auth_case(spec, mode="alg_none", expected=[401, 403]),
-        ])
-    if spec.required_role == "admin":
-        cases.append(build_role_escalation_case(spec, account="seed_user_role_user", expected=403))
-        cases.append(build_role_escalation_case(spec, account="fresh_user_role_user", expected=403))
-    for param in spec.params:
-        if param.data_type == "string":
-            # Single-fault SQLi & Stored XSS with unique timestamp suffix
-            cases.append(build_sqli_case(spec, target_param=param.name))
-            cases.append(build_xss_case_with_get_verify(spec, target_param=param.name))
-    cases.extend(build_mass_assignment_and_object_injection_cases(spec))
-    return cases
-
-
-def synthesize_schema_validation(spec: ApiSpecModel) -> List[TestCase]:
-    """Verifies success contract, read-back entity types, error JSON format, and X-Student-Id."""
-    return [
-        build_success_schema_case(spec, forbid_fields=["password", "SECRET_KEY"]),
-        build_entity_readback_schema_case(spec),
-        build_error_contract_case(spec),
-        build_custom_header_compatibility_case(spec, header=("X-Student-Id", "23120183")),
+    params = [
+        ParameterSpec(
+            name=f,
+            required=is_required_in_srs(srs_rules, f),
+            data_type=infer_type(contract, f, columns),
+            constraints=extract_explicit_constraints(srs_rules, f),
+            max_length=extract_explicit_max_length(srs_rules, f),  # None unless README specifies
+        )
+        for f in contract.request_fields
     ]
 
-
-# ==============================================================================
-# STAGE 3: SELF-ORACLE CONSISTENCY CHECK & HUMAN AUDIT/EXTEND GATE
-# ==============================================================================
-def pre_audit_consistency_check(raw_cases: List[TestCase], spec: ApiSpecModel) -> Tuple[List[TestCase], List[str]]:
-    """Flags vague Oracles, bundled input variants, and undocumented assumptions before Human Review."""
-    flagged_questions: List[str] = []
-    for tc in raw_cases:
-        if has_conditional_wording(tc.expected_oracle) or "/" in tc.expected_oracle:
-            tc.audit_status = "INCOMPLETE"
-            flagged_questions.append(f"{tc.tc_id}: Clarify deterministic Test Oracle strictly from README.md")
-        elif mutates_state(tc) and not tc.read_after_write_check:
-            tc.audit_status = "INCOMPLETE"
-            flagged_questions.append(f"{tc.tc_id}: Add follow-up GET verification step")
-        elif introduces_undocumented_constraint(tc, spec):
-            tc.audit_status = "INVALID"
-            flagged_questions.append(f"{tc.tc_id}: Constraint absent from README.md")
-        else:
-            tc.audit_status = "VALID"
-    return raw_cases, flagged_questions
-
-
-def human_audit_and_extend_gate(
-    pre_audited: List[TestCase],
-    human_audit_decisions: Dict[str, Tuple[str, str]],
-    human_extended_cases: List[TestCase],
-) -> List[TestCase]:
-    """Blocking gate: applies human audit labels/fixes and requires >= 5 Human Extend TCs."""
-    for tc in pre_audited:
-        if tc.tc_id in human_audit_decisions:
-            tc.audit_status, tc.expected_oracle = human_audit_decisions[tc.tc_id]
-
-    assert len(human_extended_cases) >= 5, "HW06 requires >= 5 human-authored extended test cases"
-    for ext_tc in human_extended_cases:
-        assert ext_tc.missed_reason in {"Model limitations", "Prompt quality", "Characteristics of the API"}
-
-    return pre_audited + human_extended_cases
-
-
-# ==============================================================================
-# STAGE 4 & 5: POSTMAN COMPILATION, NEWMAN EXECUTION & BUG REPORTING
-# ==============================================================================
-def compile_and_execute_pipeline(
-    api_name: str,
-    final_suite: List[TestCase],
-    student_id: str,
-    base_url: str = "http://localhost:3000",
-    backend_source_path: str = "backend/server.js",
-) -> None:
-    # 1. Generate Postman Collection v2.1 (with global X-Student-Id pre-request) & CSV
-    collection = build_postman_collection(api_name, final_suite, student_id=student_id)
-    csv_rows = build_data_driven_csv(api_name, final_suite)
-    export_postman_artifacts(collection, csv_rows)
-
-    # 2. Boot fresh SUT server (DB reseeded) & execute Newman + concurrency probes
-    summary = run_newman_against_localhost(collection, base_url=base_url)
-    special_results = run_parallel_race_and_header_scripts(base_url=base_url)
-    db_snapshot = inspect_sqlite_tables("backend/database.sqlite")
-
-    # 3. ONLY NOW inspect backend source code to map failed assertions -> root causes
-    backend_code = read_file(backend_source_path)
-    bugs = cluster_failures_into_bugs(summary, special_results, db_snapshot, backend_code)
-
-    write_bug_reports_and_github_json(api_name, bugs)
-    restore_sqlite_before_commit("backend/database.sqlite")
-    append_ai_audit_log(
-        tool="Antigravity (Gemini 4 Hydrogen)",
-        prompt=f"Execute {api_name} ({len(final_suite)} TCs)",
-        output=f"Ran Newman, detected {len(bugs)} bugs",
+    return ApiSpecModel(
+        endpoint=config.target_endpoint,
+        method=contract.method,
+        pool=contract.pool,
+        feature_ids=contract.feature_ids,
+        auth_required=contract.requires_auth or ("FR-12" in srs_rules),
+        required_role="admin" if "FR-12" in srs_rules else None,
+        params=params,
+        related_endpoints=find_coupled_endpoints(api_spec, srs_rules),
+        security_rules=map_applicable_sec_rules(srs_rules, contract),
+        spec_gaps=detect_spec_gaps(contract, srs_rules, columns),
     )
+
+
+# ==============================================================================
+# STAGE 2: AUTONOMOUS STEP-BY-STEP SYNTHESIS
+# ==============================================================================
+def generate_initial_test_suite(spec: ApiSpecModel, student_id: str) -> List[TestCase]:
+    suite: List[TestCase] = []
+    suite.extend(synthesize_domain_and_bva(spec))        # Step 2: Single-Fault EP + BVA
+    suite.extend(synthesize_state_transitions(spec))     # Step 3: FSM + read-after-write
+    suite.extend(synthesize_security_cases(spec))        # Step 4: SEC-01..07 + FR-12 RBAC
+    suite.extend(synthesize_schema_cases(spec, student_id))  # Step 5: JSON contract + X-Student-Id
+    assert len(suite) >= 35, "Minimum 35 AI test cases per API"
+    return suite
+
+
+# ==============================================================================
+# STAGE 3A: AUTONOMOUS CRITIC SELF-AUDIT LOOP (Replaces Manual Review Pause)
+# ==============================================================================
+def autonomous_critic_self_audit(
+    raw_suite: List[TestCase],
+    spec: ApiSpecModel,
+    max_iters: int = 2,
+) -> List[TestCase]:
+    """
+    Isolated Critic pass reviews raw_suite strictly against README.md (`spec`),
+    detects INVALID/INCOMPLETE cases, and auto-repairs them in a bounded loop.
+    """
+    suite = list(raw_suite)
+    for _ in range(max_iters):
+        defects_found = 0
+        repaired_suite: List[TestCase] = []
+
+        for tc in suite:
+            # Rule 1: Did generator invent constraints absent from README.md?
+            if violates_readme_source_of_truth(tc, spec):
+                tc.audit_status = "INVALID"
+                tc.audit_reason = "Invented constraint absent from README.md; reverted to README oracle"
+                tc = rewrite_oracle_strictly_from_spec(tc, spec)
+                defects_found += 1
+            # Rule 2: Did generator bundle multiple values ("null / 123") or write vague Oracles?
+            elif has_bundled_inputs(tc) or has_vague_conditional_oracle(tc):
+                tc.audit_status = "INCOMPLETE"
+                tc.audit_reason = "Split multi-variant inputs and locked deterministic README oracle"
+                repaired_suite.extend(split_and_clarify_case(tc, spec))
+                defects_found += 1
+                continue
+            # Rule 3: Did mutating/security TC omit follow-up GET verification?
+            elif mutates_state(tc) and not tc.read_after_write_check:
+                tc.audit_status = "INCOMPLETE"
+                tc.audit_reason = "Injected read-after-write GET verification step"
+                tc.read_after_write_check = select_verify_endpoint(spec.related_endpoints)
+                defects_found += 1
+            else:
+                tc.audit_status = "VALID"
+
+            repaired_suite.append(tc)
+
+        suite = repaired_suite
+        if defects_found == 0:
+            break
+
+    save_markdown("07-audit-review.md", suite)
+    return suite
+
+
+# ==============================================================================
+# STAGE 3B: AUTONOMOUS ADVERSARIAL EXTENDER (>= 5 Edge TCs Without Human)
+# ==============================================================================
+def autonomous_adversarial_extend(audited_suite: List[TestCase], spec: ApiSpecModel) -> List[TestCase]:
+    """Synthesizes >= 5 adversarial edge cases missed by standard technique prompts."""
+    extended: List[TestCase] = [
+        build_parallel_race_case(spec, missed_reason="Model limitations"),
+        build_cross_endpoint_boundary_case(spec, missed_reason="Characteristics of the API"),
+        build_date_or_usage_lifecycle_case(spec, missed_reason="Prompt quality"),
+        build_alternate_route_or_header_security_case(spec, missed_reason="Characteristics of the API"),
+        build_extreme_numeric_or_business_overflow_case(spec, missed_reason="Model limitations"),
+    ]
+    # Run Critic check over extended cases as well so Oracles never exceed README.md
+    verified_extended = [rewrite_oracle_strictly_from_spec(tc, spec) for tc in extended]
+    save_markdown("08-extended-test-cases.md", verified_extended)
+    return audited_suite + verified_extended
+
+
+# ==============================================================================
+# STAGE 4 & 5: COMPILE, EXECUTE, HEADLESS SCREENSHOTS & AUTO-PUBLISH
+# ==============================================================================
+def run_autonomous_skill(target_endpoint: str, student_id: str) -> Dict:
+    config = preflight_runtime_check(target_endpoint, student_id)
+    spec = parse_api_spec_blackbox(config)
+
+    raw_suite = generate_initial_test_suite(spec, student_id)
+    audited_suite = autonomous_critic_self_audit(raw_suite, spec, config.max_critic_iters)
+    final_suite = autonomous_adversarial_extend(audited_suite, spec)
+
+    # Compile Postman v2.1 (with global X-Student-Id header) + Data-Driven CSV
+    collection = compile_postman_collection(final_suite, student_id=config.student_id)
+    csv_path = compile_data_driven_csv(final_suite, spec)
+
+    # Run clean SUT + Newman + Parallel Race Script + SQLite Dump
+    newman_summary, html_report_path = execute_newman_with_clean_server(collection, csv_path, config.base_url)
+    race_results = execute_parallel_concurrency_tests(config.base_url, spec)
+    sqlite_dump = inspect_sqlite("backend/database.sqlite")
+    restore_sqlite("backend/database.sqlite")
+
+    # Unlock backend/server.js ONLY NOW to diagnose root causes for real failed assertions
+    backend_code = read_file("backend/server.js")
+    bugs = cluster_failures_into_bugs(newman_summary, race_results, sqlite_dump, backend_code)
+
+    # Automated headless browser capture of failing request cards from Newman HTML report
+    capture_failing_cards_headless(html_report_path, bugs, out_dir="hw06/evidence/bugs")
+
+    write_bug_report_and_json("09-execution-and-bugs.md", "bugs.json", bugs)
+    git_commit_artifacts(spec.endpoint, total_tcs=len(final_suite), total_bugs=len(bugs))
+
+    if config.publish_github_issues:
+        git_push("origin", "main")
+        issues = run_script("hw06/scripts/create-github-issues.js", ["bugs.json"])
+        link_issues_and_commit("09-execution-and-bugs.md", issues)
+    else:
+        run_script("hw06/scripts/create-github-issues.js", ["bugs.json", "--dry-run"])
+
+    append_ai_audit_log("Antigravity (Gemini 4 Hydrogen)", target_endpoint, final_suite, bugs)
+    return {"total_tcs": len(final_suite), "bugs": len(bugs), "published": config.publish_github_issues}

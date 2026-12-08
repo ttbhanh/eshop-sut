@@ -962,3 +962,35 @@
 - **The AI output:**
   - Tạo `hw06/agent-skill/design-and-pseudocode.md` (kiến trúc 6 khối chức năng kèm Guardrails `README.md` Source of Truth, Single-Fault Assumption, Read-after-Write verify, Human Audit/Extend Blocking Gate và bảng hướng dẫn để sinh viên tự vẽ `agent-skill-diagram.png`).
   - Tạo `hw06/agent-skill/generator_pseudocode.py` (kiểm tra hợp lệ bằng `ast.parse`) và `hw06/agent-skill/SKILL.md` (Agent Skill chuẩn có thể tái sử dụng cho các API khác).
+
+---
+
+### Interaction #86 — Giải thích Nguồn Ảnh Bằng chứng Bug & Cách Cấp GitHub Token cho `SKILL.md` Phase E
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-08 22:33 +07:00`
+- **Your prompt:**
+  > `Đối với phase e mục 3: lưu ảnh bằng chứng bug và tạo github issues thì ảnh chụp từ đâu ra và cấp gh access token bằng cách nào `
+- **The AI output:**
+  - Giải thích rõ 2 nguồn ảnh bằng chứng lỗi trong thực tế (báo cáo HTML `newman-reporter-htmlextra` với 2 phần header + request/response body; Postman Console / terminal script song song & truy vấn SQLite đối với lỗi race/DB) và yêu cầu `git push` ảnh trước khi chạy `create-github-issues.js` để link `raw.githubusercontent.com` hiển thị được.
+  - Hướng dẫn chi tiết cách bật `Issues` trên repo fork và tạo GitHub PAT (Fine-grained token `Issues: Read and write` chỉ chọn repo `eshop-sut-hw06`, hoặc Classic `public_repo`), cùng lệnh gán `$env:GITHUB_TOKEN` an toàn trên PowerShell cục bộ.
+
+---
+
+### Interaction #87 — Giải thích Thời điểm Cấp Token & Quy tắc Bảo mật Khi Chạy Agent Skill
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-08 22:35 +07:00`
+- **Your prompt:**
+  > `Vậy nếu trước khi chạy skill phải cấp token cho shell?`
+- **The AI output:**
+  - Làm rõ phạm vi: **Phase A → D không cần GitHub token** (chỉ chạy cục bộ), duy nhất **Phase E Bước 3** tạo Issue trên GitHub mới cần xác thực.
+  - So sánh 3 phương án vận hành an toàn: (1) dùng `gh auth login` (lưu trong Credential Manager của OS, không lộ trong shell/chat), (2) cấp `$env:GITHUB_TOKEN` tạm thời theo phiên ngay trước bước tạo Issue, và (3) cơ chế fallback `--dry-run` để user tự thực thi trên shell local khi agent chạy trong sandbox; nhấn mạnh nguyên tắc **không dán token vào prompt/chat hay commit vào repo**.
+
+---
+
+### Interaction #88 — Nâng cấp Kiến trúc Agent Skill sang Chế độ Tự động Hoàn toàn (Zero-Human-Intervention)
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-08 22:39 +07:00`
+- **Your prompt:**
+  > `Tôi muốn bộ skill là chạy tự động, tự sinh và tự review ra kết quả cuối cùng không cần can thiệp con người`
+- **The AI output:**
+  - Thiết kế lại `hw06/agent-skill/design-and-pseudocode.md`, `generator_pseudocode.py`, và `SKILL.md` sang mô hình tự hành hoàn toàn không điểm dừng: thay cổng chờ con người bằng vòng lặp **Critic Self-Audit (`autonomous_critic_self_audit`)** kiểm tra chéo theo `README.md`, bổ sung **`AdversarialExtender`** tự tạo `>= 5` ca nâng cao, dùng headless browser chụp tự động ảnh lỗi từ Newman HTML, và kiểm tra sẵn `gh auth` / fallback `--dry-run` ở pre-flight để không phải hỏi token giữa chừng.
