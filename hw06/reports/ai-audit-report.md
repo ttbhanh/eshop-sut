@@ -951,3 +951,14 @@
 - **The AI output:**
   - Lưu ảnh chụp Actions Run #2 (`71b6703`, `54` assertions / `1` failed ở `TC_CPN_53`) vào `hw06/evidence/cicd/02-ci-one-fail.png`.
   - Viết hoàn chỉnh báo cáo `hw06/reports/cicd-report.md` kèm link 2 commits, link 2 Actions runs và 2 ảnh minh chứng; đặt lại cổng CI về trạng thái All-Passing (`0` fail) cho commit tiếp theo.
+
+---
+
+### Interaction #85 — Thiết kế Agent Skill (`G9.5`): Kiến trúc, Pseudocode & `SKILL.md`
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-08 22:16 +07:00`
+- **Your prompt:**
+  > `Bắt đầu thiết kế agent skill `
+- **The AI output:**
+  - Tạo `hw06/agent-skill/design-and-pseudocode.md` (kiến trúc 6 khối chức năng kèm Guardrails `README.md` Source of Truth, Single-Fault Assumption, Read-after-Write verify, Human Audit/Extend Blocking Gate và bảng hướng dẫn để sinh viên tự vẽ `agent-skill-diagram.png`).
+  - Tạo `hw06/agent-skill/generator_pseudocode.py` (kiểm tra hợp lệ bằng `ast.parse`) và `hw06/agent-skill/SKILL.md` (Agent Skill chuẩn có thể tái sử dụng cho các API khác).
