@@ -1,20 +1,20 @@
 """
 Pseudocode for the Autonomous AI-Driven API Test Generator Agent Skill (HW06 - G9.5 Create Level)
-Mode: Zero-Human-Intervention End-to-End Pipeline
+Mode: Zero-Human-Intervention, Local-Only Reporting Pipeline (No GitHub API / No Token Required)
 Author: Student ID 23120183
 
 Key Architectural Decisions:
 1. Fully autonomous: NO blocking human pause between Spec -> Generate -> Audit -> Extend -> Execute -> Report.
-2. Critic-Loop replaces manual review pause: an isolated Critic agent checks generated TCs against
+2. Zero external secrets/network dependency: skips GitHub Issue API upload completely and outputs
+   all test suites, Newman HTML/JSON reports, bug screenshots, and root-cause Markdown/JSON locally.
+3. Critic-Loop replaces manual review pause: an isolated Critic pass checks generated TCs against
    README.md (Source of Truth) and auto-repairs INVALID/INCOMPLETE cases until clean.
-3. Black-box constraint preserved: backend/server.js is LOCKED until AFTER Newman execution finishes.
-4. Automated evidence capture: headless browser screenshots failing request cards from Newman HTML.
-5. Token hygiene: pre-flight reads pre-authenticated OS credential helper (`gh auth token` or env)
-   only when publishing GitHub Issues, falling back cleanly to `--dry-run` if offline.
+4. Black-box constraint preserved: backend/server.js is LOCKED until AFTER Newman execution finishes.
+5. Automated evidence capture: headless browser screenshots failing request cards from Newman HTML.
 """
 
-from dataclasses import dataclass, field
-from typing import List, Dict, Optional, Tuple
+from dataclasses import dataclass
+from typing import List, Dict, Optional
 
 
 @dataclass
@@ -23,7 +23,6 @@ class RuntimeConfig:
     student_id: str
     base_url: str = "http://localhost:3000"
     max_critic_iters: int = 2
-    publish_github_issues: bool = False  # Set automatically by preflight check (gh auth / env token)
 
 
 @dataclass
@@ -63,20 +62,13 @@ class TestCase:
 
 
 # ==============================================================================
-# STAGE 0: PRE-FLIGHT ENV & AUTH CHECK (Runs once at start, never prompts mid-run)
+# STAGE 0: PRE-FLIGHT LOCAL TOOLING CHECK (No external auth/tokens needed)
 # ==============================================================================
-def preflight_runtime_check(target_endpoint: str, student_id: str) -> RuntimeConfig:
-    """Checks dependencies and pre-authenticated GitHub credentials without prompting chat."""
+def preflight_local_check(target_endpoint: str, student_id: str) -> RuntimeConfig:
+    """Verifies local workspace specs and execution tools (node, newman, headless browser)."""
     verify_files_exist(["README.md", "api_specification.md", "backend/database.js", "backend/server.js"])
-    verify_cli_available(["node", "newman"])
-
-    # Prefer OS-stored GitHub CLI credentials (`gh auth login`) or session env `GITHUB_TOKEN`
-    gh_token = resolve_preauth_github_token()  # returns None if offline/unauthenticated
-    return RuntimeConfig(
-        target_endpoint=target_endpoint,
-        student_id=student_id,
-        publish_github_issues=(gh_token is not None),
-    )
+    verify_cli_available(["node", "newman", "msedge"])
+    return RuntimeConfig(target_endpoint=target_endpoint, student_id=student_id)
 
 
 # ==============================================================================
@@ -121,10 +113,10 @@ def parse_api_spec_blackbox(config: RuntimeConfig) -> ApiSpecModel:
 # ==============================================================================
 def generate_initial_test_suite(spec: ApiSpecModel, student_id: str) -> List[TestCase]:
     suite: List[TestCase] = []
-    suite.extend(synthesize_domain_and_bva(spec))        # Step 2: Single-Fault EP + BVA
-    suite.extend(synthesize_state_transitions(spec))     # Step 3: FSM + read-after-write
-    suite.extend(synthesize_security_cases(spec))        # Step 4: SEC-01..07 + FR-12 RBAC
-    suite.extend(synthesize_schema_cases(spec, student_id))  # Step 5: JSON contract + X-Student-Id
+    suite.extend(synthesize_domain_and_bva(spec))           # Step 2: Single-Fault EP + BVA
+    suite.extend(synthesize_state_transitions(spec))        # Step 3: FSM + read-after-write
+    suite.extend(synthesize_security_cases(spec))           # Step 4: SEC-01..07 + FR-12 RBAC
+    suite.extend(synthesize_schema_cases(spec, student_id)) # Step 5: JSON contract + X-Student-Id
     assert len(suite) >= 35, "Minimum 35 AI test cases per API"
     return suite
 
@@ -147,20 +139,17 @@ def autonomous_critic_self_audit(
         repaired_suite: List[TestCase] = []
 
         for tc in suite:
-            # Rule 1: Did generator invent constraints absent from README.md?
             if violates_readme_source_of_truth(tc, spec):
                 tc.audit_status = "INVALID"
                 tc.audit_reason = "Invented constraint absent from README.md; reverted to README oracle"
                 tc = rewrite_oracle_strictly_from_spec(tc, spec)
                 defects_found += 1
-            # Rule 2: Did generator bundle multiple values ("null / 123") or write vague Oracles?
             elif has_bundled_inputs(tc) or has_vague_conditional_oracle(tc):
                 tc.audit_status = "INCOMPLETE"
                 tc.audit_reason = "Split multi-variant inputs and locked deterministic README oracle"
                 repaired_suite.extend(split_and_clarify_case(tc, spec))
                 defects_found += 1
                 continue
-            # Rule 3: Did mutating/security TC omit follow-up GET verification?
             elif mutates_state(tc) and not tc.read_after_write_check:
                 tc.audit_status = "INCOMPLETE"
                 tc.audit_reason = "Injected read-after-write GET verification step"
@@ -191,17 +180,16 @@ def autonomous_adversarial_extend(audited_suite: List[TestCase], spec: ApiSpecMo
         build_alternate_route_or_header_security_case(spec, missed_reason="Characteristics of the API"),
         build_extreme_numeric_or_business_overflow_case(spec, missed_reason="Model limitations"),
     ]
-    # Run Critic check over extended cases as well so Oracles never exceed README.md
     verified_extended = [rewrite_oracle_strictly_from_spec(tc, spec) for tc in extended]
     save_markdown("08-extended-test-cases.md", verified_extended)
     return audited_suite + verified_extended
 
 
 # ==============================================================================
-# STAGE 4 & 5: COMPILE, EXECUTE, HEADLESS SCREENSHOTS & AUTO-PUBLISH
+# STAGE 4 & 5: COMPILE, EXECUTE, HEADLESS SCREENSHOTS & LOCAL REPORT EXPORT
 # ==============================================================================
 def run_autonomous_skill(target_endpoint: str, student_id: str) -> Dict:
-    config = preflight_runtime_check(target_endpoint, student_id)
+    config = preflight_local_check(target_endpoint, student_id)
     spec = parse_api_spec_blackbox(config)
 
     raw_suite = generate_initial_test_suite(spec, student_id)
@@ -223,17 +211,16 @@ def run_autonomous_skill(target_endpoint: str, student_id: str) -> Dict:
     bugs = cluster_failures_into_bugs(newman_summary, race_results, sqlite_dump, backend_code)
 
     # Automated headless browser capture of failing request cards from Newman HTML report
-    capture_failing_cards_headless(html_report_path, bugs, out_dir="hw06/evidence/bugs")
+    evidence_paths = capture_failing_cards_headless(html_report_path, bugs, out_dir="hw06/evidence/bugs")
 
-    write_bug_report_and_json("09-execution-and-bugs.md", "bugs.json", bugs)
-    git_commit_artifacts(spec.endpoint, total_tcs=len(final_suite), total_bugs=len(bugs))
-
-    if config.publish_github_issues:
-        git_push("origin", "main")
-        issues = run_script("hw06/scripts/create-github-issues.js", ["bugs.json"])
-        link_issues_and_commit("09-execution-and-bugs.md", issues)
-    else:
-        run_script("hw06/scripts/create-github-issues.js", ["bugs.json", "--dry-run"])
-
+    # Export all reports locally (no GitHub API / no token required)
+    write_local_bug_report("09-execution-and-bugs.md", "bugs.json", bugs, evidence_paths)
     append_ai_audit_log("Antigravity (Gemini 4 Hydrogen)", target_endpoint, final_suite, bugs)
-    return {"total_tcs": len(final_suite), "bugs": len(bugs), "published": config.publish_github_issues}
+
+    return {
+        "total_tcs": len(final_suite),
+        "bugs": len(bugs),
+        "html_report": html_report_path,
+        "bug_report": "09-execution-and-bugs.md",
+        "screenshots": evidence_paths,
+    }

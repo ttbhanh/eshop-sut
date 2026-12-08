@@ -1,20 +1,18 @@
 ---
 name: eshop-api-test-generator
-description: Fully autonomous end-to-end AI API test generator for EShop (Spec Parse -> Step-by-Step Generate -> Critic Self-Audit -> Adversarial Extend -> Postman/Newman Execute -> Headless Screenshot -> Root-Cause Bug Report) running with zero human intervention.
+description: Fully autonomous end-to-end AI API test generator for EShop (Spec Parse -> Step-by-Step Generate -> Critic Self-Audit -> Adversarial Extend -> Postman/Newman Execute -> Headless Screenshot -> Local Root-Cause Bug Report) with zero human intervention and zero external token dependencies.
 ---
 
-# EShop Autonomous API Test Generator Skill (`HW06-AI`, Zero-Human-Intervention)
+# EShop Autonomous API Test Generator Skill (`HW06-AI`, Local-Only Output)
 
-When invoked for an EShop endpoint (`target_endpoint`, `student_id`), execute the **entire 5-phase pipeline automatically from start to finish without pausing for confirmation or manual steps**.
+When invoked for an EShop endpoint (`target_endpoint`, `student_id`), execute the **entire 5-phase pipeline automatically from start to finish on localhost**, outputting all test suites, Newman reports, screenshots, and bug reports locally without pausing for user input or requiring any GitHub token.
 
 ## Non-Negotiable Execution Rules
-1. **Do NOT Pause Mid-Run:** Do not stop to ask for `"OK"` between phases or steps. Complete Spec Analysis, Generate, Self-Audit, Extend, Postman/Newman Execution, Bug Reporting, and Audit Logging in one autonomous execution.
+1. **Do NOT Pause Mid-Run:** Complete Spec Analysis, Generate, Self-Audit, Extend, Postman/Newman Execution, Headless Screenshots, Local Bug Reporting, and Audit Logging in one autonomous execution.
 2. **`README.md` is the Sole Source of Truth:** Never invent limits absent from `README.md` (e.g., max field lengths, `stock` counts, or `percent <= 100` caps).
 3. **Strict Black-Box Ordering:** Do **NOT** read `backend/server.js` during Phases 1–4. Only read `backend/server.js` in Phase 5 after Newman execution completes to diagnose root causes of observed failures.
-4. **Pre-Flight Auth Hygiene:** Never ask the user to paste a GitHub token into chat. Before Phase 5 GitHub publishing, check `gh auth status` / `GITHUB_TOKEN` silently:
-   - If authenticated, push committed artifacts + run `create-github-issues.js`.
-   - If unauthenticated/offline, run `create-github-issues.js ... --dry-run`, save local `09-execution-and-bugs.md` + `bugs.json`, and log the skipped remote push cleanly without failing.
-5. **Preserve Clean Git State:** Always run `git checkout -- backend/database.sqlite` before committing. Append every executed phase to `hw06/reports/ai-audit-report.md`.
+4. **Local-Only Reporting (Zero Token Dependency):** Output all reports (`01`–`09-*.md`, `bugs.json`, `newman-*.html`) and screenshot PNGs locally under `hw06/`. Do not call GitHub APIs, require `GITHUB_TOKEN`, or push to remote.
+5. **Preserve Clean DB State:** Always run `git checkout -- backend/database.sqlite` after test execution. Append every completed run to `hw06/reports/ai-audit-report.md`.
 
 ---
 
@@ -37,11 +35,10 @@ Run four focused generation passes sequentially and write `02`–`06` Markdown f
 
 ### Phase 4 — Postman Compilation, Local Execution & Headless Evidence
 1. Compile Collection v2.1 JSON (attaching global Pre-request `X-Student-Id: <StudentID>`) and CSV Data-Driven suite (`hw06/postman/data/*.csv`).
-2. Start a fresh `node backend/server.js` on `http://localhost:3000`, execute Newman (`-r "cli,htmlextra,json"`) and any parallel concurrency helper scripts, inspect SQLite tables, then terminate the server.
+2. Start a fresh `node backend/server.js` on `http://localhost:3000`, execute Newman (`-r "cli,htmlextra,json"`) and any parallel concurrency helper scripts, inspect SQLite tables, then terminate the server and restore `backend/database.sqlite`.
 3. Programmatically render/capture failing request cards from `newman-*.html` via headless browser (`msedge --headless --screenshot` / Playwright) into `hw06/evidence/bugs/BUG-*.png`.
 
-### Phase 5 — Root-Cause Diagnosis, Bug Reports & Auto-Logging
+### Phase 5 — Root-Cause Diagnosis & Local Bug Reporting
 1. Now inspect the target endpoint lines in `backend/server.js` to pinpoint exact root causes (`file:line`) for every failure cluster.
-2. Generate `09-execution-and-bugs.md` and `bugs.json`.
-3. Restore `backend/database.sqlite`, create Git commit(s), and if GitHub auth is available in pre-flight, push & invoke `node hw06/scripts/create-github-issues.js <bugs.json>`, updating `09-execution-and-bugs.md` with created Issue links. Otherwise run `--dry-run`.
-4. Append the complete session summary to `hw06/reports/ai-audit-report.md`.
+2. Export `09-execution-and-bugs.md` and `bugs.json` referencing the local evidence paths under `hw06/evidence/bugs/` and Newman HTML reports.
+3. Append the execution summary to `hw06/reports/ai-audit-report.md`.
