@@ -929,3 +929,14 @@
 - **The AI output:**
   - Tạo `.github/workflows/api-tests.yml` (Ubuntu + Node 20 + backend `localhost:3000` + Newman `htmlextra` + upload artifact) và `hw06/postman/generate-ci-suite.js` sinh `hw06/postman/eshop-ci-suite.postman_collection.json` bao phủ cả 3 API kèm `X-Student-Id: 23120183`.
   - Kiểm chứng cục bộ đạt **100% PASS** (`25` requests, `50/50` assertions pass, `0` failed, exit code `0`); khôi phục `backend/database.sqlite` và tạo **Sample Commit 1**.
+
+---
+
+### Interaction #83 — Lưu Ảnh CI Run #1 (Xanh) & Tạo Sample Commit 2 (Đúng 1 Test Case Fail)
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-08 22:03 +07:00`
+- **Your prompt:**
+  > `https://github.com/faker26052005-lgtm/eshop-sut-hw06/actions/runs/48087810394` *(kèm ảnh chụp GitHub Actions Run #1)*
+- **The AI output:**
+  - Lưu ảnh chụp Actions Run #1 (`11da621`, `50/50` assertions pass) vào `hw06/evidence/cicd/01-ci-all-pass.png`.
+  - Sinh lại `hw06/postman/eshop-ci-suite.postman_collection.json` với cờ `--include-failing-bug` (thêm `TC_CPN_53` kiểm tra biên `min_order_amount = 300000 >= 300000`), kiểm chứng cục bộ đạt đúng **`54` assertions / `1` failed** (`exit code 1`), khôi phục `backend/database.sqlite` và tạo **Sample Commit 2**.

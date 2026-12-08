@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "eshop-hw06-23120183-ci-suite",
     "name": "EShop HW06 CI Regression Gate (23120183)",
-    "description": "CI Sample Commit 1: verified regression gate covering API 1, API 2, and API 3 -> all assertions passing.",
+    "description": "CI Sample Commit 2: includes TC_CPN_53 failing regression check (BUG-CPN-06) -> expects exactly 1 failed assertion.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "event": [
@@ -1194,6 +1194,101 @@
                   "    const res = pm.response.json();",
                   "    pm.expect(res.discount_amount).to.eql(100000);",
                   "    pm.expect(res.final_amount).to.eql(350000);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC_CPN_53 [Step 1] - Create BV53 (percent 10, min_order_amount=300000)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ci_admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/coupons",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "coupons"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"CI_BV53_{{ci_ts}}\",\n  \"type\": \"percent\",\n  \"discount_value\": 10,\n  \"min_order_amount\": 300000,\n  \"expired_at\": \"2099-12-31\",\n  \"max_uses_per_user\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC_CPN_53 [Step 1]: BV53 created\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC_CPN_53 [Step 2] - Regression Check: exact min_order_amount=300000 must be accepted (>= boundary FR-09 C3)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ci_cpn_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/apply-coupon",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"code\": \"CI_BV53_{{ci_ts}}\", \"total_amount\": 300000, \"user_id\": {{ci_cpn_uid}}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC_CPN_53 [Step 2]: total=300000 passes >= boundary (200 expected, catches BUG-CPN-06)\", function () {",
+                  "    pm.response.to.have.status(200);",
                   "});"
                 ]
               }
