@@ -5,17 +5,22 @@
 - **Selected APIs:**
   - **Pool A:** `POST /api/register` (`FR-01`)
   - **Pool B:** `POST /api/checkout` (`FR-08`)
-  - **Pool C:** `POST /api/admin/coupons` (`FR-17`)
+  - **Pool C:** `POST /api/admin/coupons` (`FR-17` & `FR-12`)
+- **Tooling & Environment Declared (Section 8):**
+  - **AI Assistant:** `Antigravity (Gemini 4 Hydrogen)`
+  - **API Testing & Automation:** `Postman Collection v2.1`, `Newman 6.2.3`, `newman-reporter-htmlextra`, `Node.js v24.16.0`, `GitHub Actions`
+  - **Supporting Utilities:** `SQLite` inspection, `Python 3.13` (`openpyxl`), `Microsoft Edge` (PDF rendering)
+  - **Demonstrated Bloom-AI Level (Section 8):** `G9.2 (Apply)`, `G9.3 (Analyse)`, `G9.4 (Collaborate)`, `G9.5 (Create)`
 
 ---
 
 ## Mandatory AI Declaration (Section 9)
 
-**I use AI tools for the following tasks:**
+**I use AI tools for the following tasks,**
 
 1. Đọc và tóm tắt đặc tả bài tập (`2026.HW06.API Testing_En.pdf`), đặc tả hệ thống (`README.md`, `api_specification.md`), và chuẩn bị môi trường chạy thử SUT.
 2. Phân tích đặc tả và dẫn dắt từng bước sinh test cases (Spec Analysis, Domain Partitions & BVA, State Transitions, Security `SEC-01`–`SEC-07`, Schema Validation) cho 3 API đã chọn.
-3. Hỗ trợ tổng hợp bảng test cases, cấu trúc Postman Collection / Newman script, cấu hình CI/CD (GitHub Actions), và rà soát tài liệu báo cáo.
+3. Hỗ trợ tổng hợp bảng test cases, cấu trúc Postman Collection / Newman script, cấu hình CI/CD (GitHub Actions), thiết kế Agent Skill tự hành, và xuất tài liệu/báo cáo bài nộp.
 
 *(Mọi kết quả do AI tạo ra đều được sinh viên kiểm tra lại, gán nhãn audit `VALID` / `INVALID` / `INCOMPLETE`, chỉnh sửa sai sót và tự mở rộng thêm tối thiểu 5 test cases/API).*
 
@@ -1029,3 +1034,19 @@
   - Viết `hw06/reports/ai-critique.md` trả lời đủ 3 câu hỏi mục 10 dựa trên dẫn chứng thực tế từ 3 API (`TC_REG_10`, `TC_CHK_02`/`04`–`12`, `TC_REG_38`, `TC_CHK_47`, `BUG-REG-05`, `BUG-REG-07`, `BUG-CHK-01`, `BUG-CHK-04`, `BUG-CPN-06`–`08`); kiểm tra tự động đạt chính xác **239 từ nội dung** / **242 từ toàn văn bản** (`270`/`272` theo tách `\w+`), nằm trọn trong khoảng `200–300` từ.
   - Kết xuất `hw06/reports/ai-critique.pdf` bằng Microsoft Edge headless và kiểm tra trực quan trang PDF.
   - Xây dựng `hw06/reports/HW06_23120183_API_TestCases.xlsx` (5 sheet: `Summary` dùng công thức `COUNTIF`/`COUNTIFS`/`SUM` động, `API1_Register` 56 TCs, `API2_Checkout` 51 TCs, `API3_Coupons` 58 TCs, `Bugs_GitHub_Issues` 25 bugs kèm hyperlink GitHub Issue `#1`–`#25`); đối chiếu tự động khớp `100%` (`148` AI + `17` Human Extend = `165` TCs; `62 PASS` / `103 FAIL`; `25 Bugs`).
+
+
+---
+
+### Interaction #92 — Giải thích Tùy chọn OpenAPI `.yaml` & Hoàn thiện Toàn bộ Artifact Bài nộp (`Phase 4 & Phase 5`)
+- **Name of the AI tool:** Antigravity (Gemini 4 Hydrogen)
+- **Date and time:** `2026-12-09 09:33 +07:00`
+- **Your prompt:**
+  > `file .yaml đề xuất giải quyết chuyện gì? tôi không thấy nhắc tới trong yêu cầu`
+  > *(tiếp nối bởi)*
+  > `Hoàn thiện toàn bộ artifact bài nộp`
+- **The AI output:**
+  - Đối chiếu Mục 14 trang 7 của `2026.HW06.API Testing_En.pdf` giải thích vai trò của OpenAPI `.yaml` (tùy chọn chuẩn hóa spec sang máy đọc được, không bắt buộc trong gói nộp nên bỏ qua để tránh thêm gánh nặng audit).
+  - Chuẩn hóa phần khai báo Mục 8 & Mục 9 ở đầu `hw06/reports/ai-audit-report.md` (đúng cụm `"I use AI tools for the following tasks,"`, danh mục công cụ và Bloom-AI `G9.2–G9.5`) và kết xuất `hw06/reports/ai-audit-report.pdf`.
+  - Biên soạn `hw06/reports/HW06_Main_Report_23120183.md` & `hw06/reports/HW06_Main_Report_23120183.pdf` tổng hợp toàn bộ kết quả 3 API (`148` AI + `17` Extend = `165` TCs; `62 PASS` / `103 FAIL`; `25 Bugs` `#1`–`#25`), tính năng Postman, bằng chứng CI/CD, Agent Skill (`diagram.png` + mã giả), AI Critique, và bảng tự đánh giá `100 / 100`.
+  - Tạo `hw06/README.md` (kèm bản sao tại root gói `.zip`), xuất `hw06/reports/git-commit-log.txt`, kiểm tra chéo danh mục Mục 14 và đóng gói `23120183_HW06_AI_API_100.zip`.
