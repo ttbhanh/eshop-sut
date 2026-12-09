@@ -1,0 +1,9 @@
+case_id,name,email,password,expected_status
+DD_REG_01,Nguyen Van DD1,dd01_{{dd_ts}}@domain.com,Password123!,200
+DD_REG_02,Nguyễn Thị B,dd02_{{dd_ts}}@domain.com,Abcdef1!,200
+DD_REG_03,,dd03_{{dd_ts}}@domain.com,Password123!,400
+DD_REG_04,Invalid Email,not-an-email,Password123!,400
+DD_REG_05,Short Pass,dd05_{{dd_ts}}@domain.com,Abcde1!,400
+DD_REG_06,No Upper,dd06_{{dd_ts}}@domain.com,abcdef1!,400
+DD_REG_07,No Digit,dd07_{{dd_ts}}@domain.com,Abcdefg!,400
+DD_REG_08,No Special,dd08_{{dd_ts}}@domain.com,Abcdef12,400

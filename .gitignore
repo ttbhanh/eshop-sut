@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Environment secrets
+.env
+.env.local
+
+# Large raw Newman JSON summaries
+hw06/reports/*-summary.json

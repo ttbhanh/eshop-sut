@@ -1,0 +1,83 @@
+{
+  "info": {
+    "_postman_id": "eshop-hw06-23120183-data-driven-api1",
+    "name": "EShop HW06 Data-Driven Register (23120183)",
+    "description": "Data-driven Collection Runner / Newman showcase using CSV data file for POST /api/register.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const studentId = pm.environment.get(\"student_id\") || \"23120183\";",
+          "pm.request.headers.upsert({ key: \"X-Student-Id\", value: studentId });",
+          "if (!pm.collectionVariables.get(\"dd_ts\")) {",
+          "    pm.collectionVariables.set(\"dd_ts\", Date.now().toString());",
+          "}",
+          "const rawEmail = pm.iterationData.get(\"email\") || \"\";",
+          "pm.variables.set(\"resolved_email\", rawEmail.replace(\"{{dd_ts}}\", pm.collectionVariables.get(\"dd_ts\")));",
+          "console.log(\"[Data-Driven Pre-request] X-Student-Id:\", studentId, \"| Case:\", pm.iterationData.get(\"case_id\"));"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "dd_ts",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "POST /api/register (Data-Driven Iteration)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/register",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "register"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"{{name}}\",\n  \"email\": \"{{resolved_email}}\",\n  \"password\": \"{{password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const caseId = pm.iterationData.get(\"case_id\");",
+              "const expectedStatus = Number(pm.iterationData.get(\"expected_status\"));",
+              "pm.test(`[${caseId}] X-Student-Id header is 23120183`, function () {",
+              "    pm.expect(pm.request.headers.get(\"X-Student-Id\")).to.eql(\"23120183\");",
+              "});",
+              "pm.test(`[${caseId}] Status code matches expected (${expectedStatus})`, function () {",
+              "    pm.response.to.have.status(expectedStatus);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

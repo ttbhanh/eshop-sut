@@ -1,0 +1,152 @@
+[
+  {
+    "id": "BUG-REG-01",
+    "title": "[BUG-REG-01] POST /api/register lacks required-field & type validation (accepts {} and [])",
+    "severity": "high",
+    "labels": ["bug", "api-register", "validation", "high"],
+    "requirement": "FR-01",
+    "testCases": "TC_REG_06–09, TC_REG_11–13, TC_REG_18–20, TC_REG_27, TC_REG_45, TC_REG_48, TC_REG_55A (Extend), DD_REG_03",
+    "steps": [
+      "Send `POST http://localhost:3000/api/register` with headers `Content-Type: application/json`, `X-Student-Id: 23120183`.",
+      "Use body `{}` or `[]` or `{\"email\":\"x@domain.com\",\"password\":\"Password123!\"}`."
+    ],
+    "expected": "Return `HTTP 400 Bad Request` with a JSON validation error message; do not insert incomplete/null user rows.",
+    "actual": "Server returns `HTTP 200 OK` (`{\"message\":\"User registered successfully\",\"id\":...}`) and inserts rows with `NULL` values into SQLite (`users`).",
+    "rootCause": "`backend/server.js` destructures `req.body` and runs `INSERT INTO users` directly without checking missing fields, empty strings, or string types.",
+    "screenshot": "hw06/evidence/bugs/BUG-REG-01.png"
+  },
+  {
+    "id": "BUG-REG-02",
+    "title": "[BUG-REG-02] POST /api/register does not validate email format",
+    "severity": "high",
+    "labels": ["bug", "api-register", "validation", "high"],
+    "requirement": "FR-01",
+    "testCases": "TC_REG_14–17, TC_REG_36, TC_REG_41, DD_REG_04",
+    "steps": [
+      "Send `POST http://localhost:3000/api/register` with `{\"name\":\"Nguyen Van A\",\"email\":\"userdomain.com\",\"password\":\"Password123!\"}` (or `@domain.com`, `user@domain`, `user name@domain.com`)."
+    ],
+    "expected": "Return `HTTP 400 Bad Request` rejecting invalid email format (`user@domain.com`).",
+    "actual": "Server returns `HTTP 200 OK` and persists malformed emails directly into `users`.",
+    "rootCause": "No email format validator or regex check is applied in `POST /api/register`.",
+    "screenshot": "hw06/evidence/bugs/BUG-REG-02.png"
+  },
+  {
+    "id": "BUG-REG-03",
+    "title": "[BUG-REG-03] POST /api/register does not enforce strong password policy (FR-01)",
+    "severity": "high",
+    "labels": ["bug", "api-register", "validation", "high"],
+    "requirement": "FR-01",
+    "testCases": "TC_REG_21–26, TC_REG_35, DD_REG_05–08",
+    "steps": [
+      "Send `POST http://localhost:3000/api/register` with weak passwords: `\"123\"`, `\"Abcde1!\"` (7 chars), `\"abcdef1!\"` (no uppercase), `\"ABCDEF1!\"` (no lowercase), `\"Abcdefg!\"` (no digit), `\"Abcdef12\"` (no special char), or `\"Abcdef1#\"` (`#` outside `@$!%*?&`)."
+    ],
+    "expected": "Return `HTTP 400 Bad Request` enforcing minimum 8 chars + uppercase + lowercase + digit + special char in `@$!%*?&`.",
+    "actual": "Server returns `HTTP 200 OK` for every weak password.",
+    "rootCause": "No password length or character-class complexity checks exist in `backend/server.js`.",
+    "screenshot": "hw06/evidence/bugs/BUG-REG-03.png"
+  },
+  {
+    "id": "BUG-REG-04",
+    "title": "[BUG-REG-04] POST /api/register allows duplicate email registration (including admin & locked accounts)",
+    "severity": "critical",
+    "labels": ["bug", "api-register", "state-transition", "critical"],
+    "requirement": "FR-01",
+    "testCases": "TC_REG_31, TC_REG_32, TC_REG_33, TC_REG_34, TC_REG_36, TC_REG_49, TC_REG_56 [Step 5] (Extend)",
+    "steps": [
+      "Send `POST http://localhost:3000/api/register` with an existing email such as `admin@eshop.com`, `test@eshop.com`, or register the same email twice sequentially."
+    ],
+    "expected": "Reject duplicate email with `HTTP 400` or `409 Conflict`.",
+    "actual": "Server returns `HTTP 200 OK` and creates duplicate user rows with the same email (e.g., `id=32`, `id=33`, `id=62`).",
+    "rootCause": "The `users.email` column in `backend/database.js` lacks a `UNIQUE` constraint and `POST /api/register` does not check for existing emails before inserting.",
+    "screenshot": "hw06/evidence/bugs/BUG-REG-04.png"
+  },
+  {
+    "id": "BUG-REG-05",
+    "title": "[BUG-REG-05] SEC-01 Violation: Passwords stored in plaintext in SQLite and exposed in /api/login & /api/users/me",
+    "severity": "critical",
+    "labels": ["bug", "api-register", "security", "critical"],
+    "requirement": "SEC-01",
+    "testCases": "TC_REG_38 (API + SQLite audit)",
+    "steps": [
+      "Register a user via `POST /api/register` with `password: \"Password123!\"`.",
+      "Call `POST /api/login` and `GET /api/users/me` with the issued JWT token.",
+      "Inspect the `users` table in `backend/database.sqlite`."
+    ],
+    "expected": "Passwords must be hashed in storage and omitted from all API responses.",
+    "actual": "`database.sqlite` stores `\"Password123!\"` in plaintext, and both `/api/login` and `/api/users/me` return `\"password\": \"Password123!\"` in JSON responses.",
+    "rootCause": "`backend/server.js` inserts raw `password` without hashing and returns full `SELECT * FROM users` objects.",
+    "screenshot": "hw06/evidence/bugs/BUG-REG-05.png"
+  },
+  {
+    "id": "BUG-REG-06",
+    "title": "[BUG-REG-06] HTTP 500 crash with TypeError stack trace on Content-Type: text/plain & HTML SyntaxError on invalid JSON",
+    "severity": "high",
+    "labels": ["bug", "api-register", "security", "high"],
+    "requirement": "Error Handling / Robustness",
+    "testCases": "TC_REG_46, TC_REG_28, TC_REG_55B/C/D (Extend)",
+    "steps": [
+      "Send `POST http://localhost:3000/api/register` with `Content-Type: text/plain` and raw JSON text.",
+      "Or send `Content-Type: application/json` with raw body `\"hello\"`, `null`, `123`, or malformed JSON `{\"name\":\"A\",`."
+    ],
+    "expected": "Return clean JSON `400` or `415` error without `500` or stack trace disclosure.",
+    "actual": "`Content-Type: text/plain` triggers `HTTP 500` HTML exposing `TypeError: Cannot destructure property 'name' of 'req.body' as it is undefined`; non-object primitives trigger `HTTP 400` Express HTML `SyntaxError` stack traces.",
+    "rootCause": "`backend/server.js` destructures `req.body` without guarding `undefined` and has no JSON error-handling middleware.",
+    "screenshots": [
+      "hw06/evidence/bugs/BUG-REG-06-header.png",
+      "hw06/evidence/bugs/BUG-REG-06.png"
+    ]
+  },
+  {
+    "id": "BUG-REG-07",
+    "title": "[BUG-REG-07] Backend ignores mismatched confirmPassword on POST /api/register",
+    "severity": "medium",
+    "labels": ["bug", "api-register", "validation", "medium"],
+    "requirement": "FR-01 (README.md)",
+    "testCases": "TC_REG_53A (Human Extend)",
+    "steps": [
+      "Send `POST http://localhost:3000/api/register` with `{\"name\":\"Confirm Check A\",\"email\":\"ext53a@domain.com\",\"password\":\"Password123!\",\"confirmPassword\":\"Different123!\"}`."
+    ],
+    "expected": "Per `README.md` (`FR-01`), reject mismatched `confirmPassword` with `HTTP 400`.",
+    "actual": "Server ignores `confirmPassword` and returns `HTTP 200 OK`.",
+    "rootCause": "`backend/server.js` only reads `{ name, email, password }` and `api_specification.md` omits `confirmPassword`.",
+    "screenshot": "hw06/evidence/bugs/BUG-REG-07.png"
+  },
+  {
+    "id": "BUG-REG-08",
+    "title": "[BUG-REG-08] Stored XSS payload (<script>) accepted in name and returned unsanitized in /api/users/me (SEC-04)",
+    "severity": "medium",
+    "labels": ["bug", "api-register", "security", "medium"],
+    "requirement": "SEC-04",
+    "testCases": "TC_REG_44",
+    "steps": [
+      "Register with `name: \"<script>alert('XSS')</script>\"`.",
+      "Login and call `GET /api/users/me`."
+    ],
+    "expected": "Reject or sanitize dangerous `<script>` tags as defense-in-depth for `SEC-04`.",
+    "actual": "API returns `200 OK` and echoes raw `\"<script>alert('XSS')</script>\"` in `/api/users/me` and `/api/admin/users`.",
+    "rootCause": "No input sanitization or validation against HTML/script characters in `POST /api/register`.",
+    "screenshots": [
+      "hw06/evidence/bugs/BUG-REG-08-header.png",
+      "hw06/evidence/bugs/BUG-REG-08.png"
+    ]
+  },
+  {
+    "id": "BUG-REG-09",
+    "title": "[BUG-REG-09] SEC-03 / FR-12 Broken Access Control: Newly registered normal user (role='user') can access GET /api/admin/users",
+    "severity": "critical",
+    "labels": ["bug", "api-register", "security", "critical"],
+    "requirement": "SEC-03, FR-12",
+    "testCases": "TC_REG_39 [Step 3], TC_REG_54 [Step 3] (Human Extend)",
+    "steps": [
+      "Register a new account via `POST /api/register` and login via `POST /api/login` (confirm `user.role === \"user\"`).",
+      "Call `GET http://localhost:3000/api/admin/users` with `Authorization: Bearer <token>`."
+    ],
+    "expected": "Return `HTTP 403 Forbidden` because token role is `user`, not `admin`.",
+    "actual": "Server returns `HTTP 200 OK` exposing the entire users list including `admin@eshop.com`.",
+    "rootCause": "`GET /api/admin/users` only applies `authenticateToken` without verifying `req.user.role === 'admin'`.",
+    "screenshots": [
+      "hw06/evidence/bugs/BUG-REG-09-header.png",
+      "hw06/evidence/bugs/BUG-REG-09.png"
+    ]
+  }
+]

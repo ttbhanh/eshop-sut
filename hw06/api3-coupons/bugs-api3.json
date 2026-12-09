@@ -1,0 +1,156 @@
+[
+  {
+    "id": "BUG-CPN-01",
+    "title": "[BUG-CPN-01] Admin Coupon APIs (POST & DELETE /api/admin/coupons) allow any standard user (role='user') to create and delete coupons",
+    "severity": "critical",
+    "labels": ["bug", "api-coupons", "security", "critical"],
+    "requirement": "FR-12, SEC-03",
+    "testCases": "TC_CPN_42, TC_CPN_43, TC_CPN_51B",
+    "steps": [
+      "Login with a standard user account (`test@eshop.com`, `role='user'`) or register and login a new user via `POST /api/register` + `POST /api/login`.",
+      "Send `POST http://localhost:3000/api/admin/coupons` with header `Authorization: Bearer <user_token>` and a valid coupon JSON body.",
+      "Send `DELETE http://localhost:3000/api/admin/coupons/<coupon_id>` with the same standard user token, then check `GET /api/coupons`."
+    ],
+    "expected": "Per `FR-12` and `SEC-03`, Admin endpoints must check `role = 'admin'` in JWT and reject non-admin users with `HTTP 403 Forbidden` without creating or deleting any coupon.",
+    "actual": "Server returns `HTTP 200 OK` (`\"Coupon created\"` / `\"Coupon deleted\"`), allowing standard users (`role='user'`) to create arbitrary coupons (`HACKUSER_*`, `HACKNEW_*`, `SC51B_*`) and delete admin coupons (`DEL43_*`).",
+    "rootCause": "`backend/server.js:457` (`app.post(\"/api/admin/coupons\")`) and `backend/server.js:483` (`app.delete(\"/api/admin/coupons/:id\")`) only use `authenticateToken` and never verify `req.user.role === 'admin'`.",
+    "screenshots": [
+      "hw06/evidence/bugs/BUG-CPN-01-header.jpg",
+      "hw06/evidence/bugs/BUG-CPN-01.png"
+    ]
+  },
+  {
+    "id": "BUG-CPN-02",
+    "title": "[BUG-CPN-02] POST /api/admin/coupons lacks input validation (accepts empty/null/wrong-type fields, negative values, {}, [], and coerces max_uses_per_user=0 to 1)",
+    "severity": "high",
+    "labels": ["bug", "api-coupons", "validation", "high"],
+    "requirement": "FR-17",
+    "testCases": "TC_CPN_06–11, TC_CPN_12A/B, TC_CPN_13–16, TC_CPN_18–25, TC_CPN_26B, TC_CPN_27, TC_CPN_29, TC_CPN_36 (Step 1 & 2), TC_CPN_48, TC_CPN_51C, DD_CPN_03–07",
+    "steps": [
+      "Login as Admin (`admin@eshop.com`) and send `POST http://localhost:3000/api/admin/coupons` with invalid payloads: `{}` or `[]`, missing required fields, `code: \"\"` or `\"   \"` or `null`, `type: \"percentage\"` or `null`, `discount_value: 0` or `-10` or `\"abc\"`, `min_order_amount: -1`, `expired_at: \"2025-13-45\"` or `\"\"`, `max_uses_per_user: 0` or `\"abc\"`, or `code: {\"$ne\":\"\"}`.",
+      "Inspect `GET /api/coupons` and SQLite table `coupons`."
+    ],
+    "expected": "Per `FR-17`, all missing/empty/null/wrong-type inputs, invalid `type` enum (`percent`/`fixed`), `discount_value <= 0`, `min_order_amount < 0`, `max_uses_per_user < 1`, invalid date, and object injections must return `HTTP 400 Bad Request` without persisting records.",
+    "actual": "Server returns `HTTP 200 OK` for all tested invalid inputs and inserts malformed rows directly into `coupons` (including all-`null` rows for `{}`/`[]`, `\"[object Object]\"`, and silently turning `max_uses_per_user: 0` into `1` via `max_uses_per_user || 1`). Furthermore, `type: \"PERCENT\"` is stored verbatim and later treated as fixed amount `10` in `/api/apply-coupon`.",
+    "rootCause": "`backend/server.js:457-481` performs no schema, required-field, enum, range, date, or type checks before executing `INSERT INTO coupons`, and line `474` uses falsy `max_uses_per_user || 1`.",
+    "screenshots": [
+      "hw06/evidence/bugs/BUG-CPN-02-header.jpg",
+      "hw06/evidence/bugs/BUG-CPN-02.png"
+    ]
+  },
+  {
+    "id": "BUG-CPN-03",
+    "title": "[BUG-CPN-03] Duplicate coupon code returns HTTP 500 exposing raw SQLITE_CONSTRAINT error instead of 400/409",
+    "severity": "high",
+    "labels": ["bug", "api-coupons", "error-handling", "high"],
+    "requirement": "FR-17",
+    "testCases": "TC_CPN_32 (Step 1), TC_CPN_33 (Step 2), TC_CPN_36 (Step 3), DD_CPN_08",
+    "steps": [
+      "Login as Admin (`admin@eshop.com`).",
+      "Send `POST http://localhost:3000/api/admin/coupons` with an existing `code` such as `\"SAVE10\"` (or submit any new `code` twice)."
+    ],
+    "expected": "Duplicate `code` creation must be handled gracefully with `HTTP 400 Bad Request` or `HTTP 409 Conflict` and a clean domain error message.",
+    "actual": "Server returns `HTTP 500 Internal Server Error` with body `{\"error\":\"SQLITE_CONSTRAINT: UNIQUE constraint failed: coupons.code\"}`, leaking database table/column details.",
+    "rootCause": "`backend/server.js:466-479` performs no duplicate pre-check and line `477` unconditionally returns `res.status(500).json({ error: err.message })` on SQLite constraint failure.",
+    "screenshots": [
+      "hw06/evidence/bugs/BUG-CPN-03-header.jpg",
+      "hw06/evidence/bugs/BUG-CPN-03.png"
+    ]
+  },
+  {
+    "id": "BUG-CPN-04",
+    "title": "[BUG-CPN-04] Stored XSS payload in coupon code is persisted and echoed unescaped via GET /api/coupons",
+    "severity": "critical",
+    "labels": ["bug", "api-coupons", "security", "xss", "critical"],
+    "requirement": "SEC-04",
+    "testCases": "TC_CPN_44 (Step 2)",
+    "steps": [
+      "Send `POST http://localhost:3000/api/admin/coupons` with `code: \"<script>alert('XSS')</script>\"`.",
+      "Call `GET http://localhost:3000/api/coupons`."
+    ],
+    "expected": "Per `SEC-04`, dangerous `<script>` tags should be rejected (`400`) or safely sanitized/escaped rather than stored and echoed verbatim.",
+    "actual": "`POST /api/admin/coupons` accepts the payload (`200 OK`) and `GET /api/coupons` returns raw unescaped `<script>alert('XSS_...')</script>`.",
+    "rootCause": "`backend/server.js:457-480` and `356-360` perform neither input sanitization on `code` nor output escaping.",
+    "screenshots": [
+      "hw06/evidence/bugs/BUG-CPN-04-header.jpg",
+      "hw06/evidence/bugs/BUG-CPN-04.jpg"
+    ]
+  },
+  {
+    "id": "BUG-CPN-05",
+    "title": "[BUG-CPN-05] Percent coupon formula computes total_amount * (1 - discount_value) instead of total_amount * discount_value / 100",
+    "severity": "critical",
+    "labels": ["bug", "api-coupons", "business-logic", "critical"],
+    "requirement": "FR-09",
+    "testCases": "TC_CPN_31 (Step 2), TC_CPN_55 (Step 2), TC_CPN_17 (observation)",
+    "steps": [
+      "Create a valid percent coupon with `discount_value: 20` and `min_order_amount: 300000` (e.g., `ST02`).",
+      "Send `POST http://localhost:3000/api/apply-coupon` with `{\"code\": \"ST02_...\", \"total_amount\": 500000, \"user_id\": <uid>}`."
+    ],
+    "expected": "Per `FR-09`, `discount_amount = 500000 * 20 / 100 = 100000` and `final_amount = 400000`.",
+    "actual": "Server returns `discount_amount = -9500000` and `final_amount = 10000000` (inflating order total 20x! Similarly `150%` returns `discount_amount = -74500000`, `final_amount = 75000000`).",
+    "rootCause": "`backend/server.js:399-401` (and duplicate branch at `419-421`) evaluates `Math.floor(total_amount * (1 - coupon.discount_value))` instead of `(total_amount * coupon.discount_value) / 100`.",
+    "screenshots": [
+      "hw06/evidence/bugs/BUG-CPN-05-header.jpg",
+      "hw06/evidence/bugs/BUG-CPN-05.png"
+    ]
+  },
+  {
+    "id": "BUG-CPN-06",
+    "title": "[BUG-CPN-06] Coupon min_order_amount check uses strict '>' instead of '>=', rejecting orders equal to minimum threshold",
+    "severity": "medium",
+    "labels": ["bug", "api-coupons", "boundary", "medium"],
+    "requirement": "FR-09",
+    "testCases": "TC_CPN_53 (Step 2, Human Extend)",
+    "steps": [
+      "Create coupon `BV53` with `min_order_amount: 300000`, `type: \"percent\"`, `discount_value: 10`, `expired_at: \"2099-12-31\"`.",
+      "Send `POST http://localhost:3000/api/apply-coupon` with `total_amount: 300000`."
+    ],
+    "expected": "Per `FR-09` condition C3 (`total >= min_order_amount`), `300000 >= 300000` must be accepted (`200 OK`).",
+    "actual": "Server returns `HTTP 400 Bad Request` (`\"Đơn hàng chưa đủ giá trị tối thiểu 300,000 ₫ để áp dụng mã này\"`).",
+    "rootCause": "`backend/server.js:379` uses strict inequality `if (total_amount > coupon.min_order_amount)` instead of `>=`.",
+    "screenshots": [
+      "hw06/evidence/bugs/BUG-CPN-06-header.jpg",
+      "hw06/evidence/bugs/BUG-CPN-06.png"
+    ]
+  },
+  {
+    "id": "BUG-CPN-07",
+    "title": "[BUG-CPN-07] Coupon max_uses_per_user limit is never recorded or enforced across apply-coupon & checkout",
+    "severity": "high",
+    "labels": ["bug", "api-coupons", "business-logic", "high"],
+    "requirement": "FR-09, FR-17",
+    "testCases": "TC_CPN_55 (Step 6, Human Extend)",
+    "steps": [
+      "Register and login an isolated fresh user (`user_id` clean).",
+      "Admin creates `LIM55` with `max_uses_per_user: 1`.",
+      "User calls `POST /api/apply-coupon` twice, then adds item to cart and runs `POST /api/checkout`, then calls `POST /api/apply-coupon` a 3rd time."
+    ],
+    "expected": "Per `FR-09` C5 (`used < max_uses_per_user`), user must be blocked (`HTTP 400`) once the 1-use quota is consumed (either on 2nd apply or after checkout).",
+    "actual": "All 3 `POST /api/apply-coupon` calls return `HTTP 200 OK` and SQLite `coupon_usage` remains empty (`0` rows). Additionally, `/api/apply-coupon` lacks `authenticateToken` (violating `FR-09` C4).",
+    "rootCause": "Neither `POST /api/apply-coupon` (`backend/server.js:363-441`) nor `POST /api/checkout` (`backend/server.js:297-309`) inserts into `coupon_usage`; tracking relies on an unintegrated `POST /api/coupon-usage` (`server.js:444-454`).",
+    "screenshots": [
+      "hw06/evidence/bugs/BUG-CPN-07-header.jpg",
+      "hw06/evidence/bugs/BUG-CPN-07.png"
+    ]
+  },
+  {
+    "id": "BUG-CPN-08",
+    "title": "[BUG-CPN-08] Fixed coupon exceeding total_amount produces negative final_amount (-100000)",
+    "severity": "medium",
+    "labels": ["bug", "api-coupons", "business-logic", "medium"],
+    "requirement": "FR-09",
+    "testCases": "TC_CPN_58 (Step 2, Human Extend)",
+    "steps": [
+      "Admin creates coupon `FX58` with `type: \"fixed\"`, `discount_value: 600000`, `min_order_amount: 0`.",
+      "Call `POST http://localhost:3000/api/apply-coupon` with `total_amount: 500000`."
+    ],
+    "expected": "Discounted `final_amount` should be capped at `>= 0` rather than going negative.",
+    "actual": "Server returns `HTTP 200 OK` with `discount_amount = 600000` and **`final_amount = -100000`**.",
+    "rootCause": "`backend/server.js:406` (and `425`) computes `total_amount - discount_amount` without flooring at `0` (`Math.max(0, total_amount - discount_amount)`).",
+    "screenshots": [
+      "hw06/evidence/bugs/BUG-CPN-08-header.jpg",
+      "hw06/evidence/bugs/BUG-CPN-08.png"
+    ]
+  }
+]

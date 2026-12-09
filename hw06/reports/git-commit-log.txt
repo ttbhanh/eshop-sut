@@ -1,0 +1,455 @@
+commit 1d631d808a5551e5034d06dceff46d59ee3c3200 (HEAD -> main)
+Author: 23120183 <faker26052005@gmail.com>
+Date:   2026-12-09 09:34:48 +0700
+
+    [23120183] phase4: add Main Report (MD/PDF), AI Audit PDF, and submission README
+
+ hw06/README.md                             |  65 ++++++++
+ hw06/reports/HW06_Main_Report_23120183.md  | 235 +++++++++++++++++++++++++++++
+ hw06/reports/HW06_Main_Report_23120183.pdf | Bin 0 -> 1350351 bytes
+ hw06/reports/ai-audit-report.md            |  27 +++-
+ hw06/reports/ai-audit-report.pdf           | Bin 0 -> 1486140 bytes
+ 5 files changed, 324 insertions(+), 3 deletions(-)
+
+commit fc621b3bde14ff8e1bb9c58d7d2199492ce7b23a
+Author: 23120183 <faker26052005@gmail.com>
+Date:   2026-12-08 23:29:29 +0700
+
+    [23120183] phase3b: add AI Critique (MD/PDF) and Excel 165-TC workbook
+
+ hw06/reports/HW06_23120183_API_TestCases.xlsx | Bin 0 -> 55641 bytes
+ hw06/reports/ai-audit-report.md               |  13 +++++++++++++
+ hw06/reports/ai-critique.md                   |   3 +++
+ hw06/reports/ai-critique.pdf                  | Bin 0 -> 59266 bytes
+ 4 files changed, 16 insertions(+)
+
+commit 6791ff80322f07300b8b45c3aecb4ab62bb27b1a
+Author: 23120183 <faker26052005@gmail.com>
+Date:   2026-12-08 23:19:45 +0700
+
+    [23120183] phase3: add self-drawn Agent Skill diagram and link design
+
+ hw06/agent-skill/design-and-pseudocode.md               |   8 ++++----
+ .../Agent-skill-flow-diagram-self-drawing/diagram.png   | Bin 0 -> 60374 bytes
+ hw06/reports/ai-audit-report.md                         |  11 +++++++++++
+ 3 files changed, 15 insertions(+), 4 deletions(-)
+
+commit 976c6b5b86c257137c4e8a13cc2d6e9503feb6df
+Author: 23120183 <faker26052005@gmail.com>
+Date:   2026-12-08 22:42:02 +0700
+
+    [23120183] phase3: refine Agent Skill to local-only reporting
+
+ hw06/agent-skill/SKILL.md                 | 23 +++++-----
+ hw06/agent-skill/design-and-pseudocode.md | 42 +++++++++---------
+ hw06/agent-skill/generator_pseudocode.py  | 73 +++++++++++++------------------
+ hw06/reports/ai-audit-report.md           | 11 +++++
+ 4 files changed, 71 insertions(+), 78 deletions(-)
+
+commit d3630fad90d3422ea328ace03d7db875abdc63e2
+Author: 23120183 <faker26052005@gmail.com>
+Date:   2026-12-08 22:38:31 +0700
+
+    [23120183] phase3: update Agent Skill to autonomous zero-intervention architecture
+
+ hw06/agent-skill/SKILL.md                 |  84 +++----
+ hw06/agent-skill/design-and-pseudocode.md |  72 +++---
+ hw06/agent-skill/generator_pseudocode.py  | 370 +++++++++++++++---------------
+ hw06/reports/ai-audit-report.md           |  32 +++
+ 4 files changed, 290 insertions(+), 268 deletions(-)
+
+commit f4e7cf1ce00a68f85433ee9b27e9c35088fa5679
+Author: 23120183 <faker26052005@gmail.com>
+Date:   2026-12-08 22:15:15 +0700
+
+    [23120183] phase3: add Agent Skill design, Python pseudocode and SKILL.md
+
+ hw06/agent-skill/SKILL.md                 |  55 +++++++
+ hw06/agent-skill/design-and-pseudocode.md |  52 +++++++
+ hw06/agent-skill/generator_pseudocode.py  | 241 ++++++++++++++++++++++++++++++
+ hw06/reports/ai-audit-report.md           |  11 ++
+ 4 files changed, 359 insertions(+)
+
+commit 8f041022823c7c60ae964bcbeaae841c1730402b
+Author: 23120183 <faker26052005@gmail.com>
+Date:   2026-12-08 22:11:40 +0700
+
+    [23120183] phase2: add CI/CD report with Actions screenshots and links
+
+ hw06/evidence/cicd/02-ci-one-fail.png              | Bin 0 -> 105011 bytes
+ .../postman/eshop-ci-suite.postman_collection.json |  97 +--------------------
+ hw06/reports/ai-audit-report.md                    |  11 +++
+ hw06/reports/cicd-report.md                        |  44 ++++++++++
+ 4 files changed, 56 insertions(+), 96 deletions(-)
+
+commit 71b67038f65221351e25c5b8016297325ebcec5b (origin/main, origin/HEAD)
+Author: 23120183 <faker26052005@gmail.com>
+Date:   2026-12-08 22:03:09 +0700
+
+    [23120183] ci: add TC_CPN_53 check triggering 1 failing assertion (sample commit 2)
+
+ hw06/evidence/cicd/01-ci-all-pass.png              | Bin 0 -> 104865 bytes
+ .../postman/eshop-ci-suite.postman_collection.json |  97 ++++++++++++++++++++-
+ hw06/reports/ai-audit-report.md                    |  11 +++
+ 3 files changed, 107 insertions(+), 1 deletion(-)
+
+commit 11da621b97529a36a709ca3a5acbe3a835a71554
+Author: 23120183 <faker26052005@gmail.com>
+Date:   2026-12-08 21:54:26 +0700
+
+    [23120183] ci: add GitHub Actions workflow (sample commit 1 - all CI tests passing)
+
+ .github/workflows/api-tests.yml                    |   55 +
+ .../postman/eshop-ci-suite.postman_collection.json | 1206 ++++++++++++++++++++
+ hw06/postman/generate-ci-suite.js                  |  362 ++++++
+ hw06/reports/ai-audit-report.md                    |   21 +
+ 4 files changed, 1644 insertions(+)
+
+commit 300ea4c680c44fcc95d8422cc1935b2e564d5d51
+Author: 23120183 <faker26052005@gmail.com>
+Date:   2026-12-08 21:41:06 +0700
+
+    [23120183] phase1: attach Master Newman summary dashboard screenshot
+
+ hw06/evidence/04-newman-master-summary.jpg      | Bin 0 -> 121298 bytes
+ hw06/reports/ai-audit-report.md                 |  20 ++++++++++++++++++++
+ hw06/reports/postman-features-and-master-run.md |   1 +
+ 3 files changed, 21 insertions(+)
+
+commit 2929ff3c5f7b36a49eaffc49cd6efc3be40ba354
+Author: 23120183 <faker26052005@gmail.com>
+Date:   2026-12-08 21:32:07 +0700
+
+    [23120183] phase1: run Master 3-API Newman suite and document Postman features
+
+ hw06/reports/ai-audit-report.md                 |     32 +
+ hw06/reports/newman-master-report.html          | 121696 +++++++++++++++++++++
+ hw06/reports/postman-features-and-master-run.md |     45 +
+ 3 files changed, 121773 insertions(+)
+
+commit 6b4d821cab534943c9251757019bba6a7b798c08
+Author: 23120183 <faker26052005@gmail.com>
+Date:   2026-12-06 22:42:17 +0700
+
+    [23120183] api3: link GitHub issues #18-#25 to BUG-CPN-01..08
+
+ hw06/api3-coupons/09-execution-and-bugs.md | 20 +++++++-------
+ hw06/api3-coupons/created-issues.json      | 42 ++++++++++++++++++++++++++++++
+ hw06/reports/ai-audit-report.md            | 11 ++++++++
+ 3 files changed, 64 insertions(+), 9 deletions(-)
+
+commit a073d99af7b3e10d9a69ac2e96c6ad54d248e3e7
+Author: 23120183 <faker26052005@gmail.com>
+Date:   2026-12-06 22:33:15 +0700
+
+    [23120183] api3: execute 58 test cases + CSV data-driven suite and log 8 bugs
+
+ hw06/api3-coupons/09-execution-and-bugs.md         |    98 +
+ hw06/api3-coupons/bugs-api3.json                   |   156 +
+ hw06/evidence/bugs/BUG-CPN-01-header.jpg           |   Bin 0 -> 118928 bytes
+ hw06/evidence/bugs/BUG-CPN-01.png                  |   Bin 0 -> 123378 bytes
+ hw06/evidence/bugs/BUG-CPN-02-header.jpg           |   Bin 0 -> 114861 bytes
+ hw06/evidence/bugs/BUG-CPN-02.png                  |   Bin 0 -> 120815 bytes
+ hw06/evidence/bugs/BUG-CPN-03-header.jpg           |   Bin 0 -> 127073 bytes
+ hw06/evidence/bugs/BUG-CPN-03.png                  |   Bin 0 -> 128248 bytes
+ hw06/evidence/bugs/BUG-CPN-04-header.jpg           |   Bin 0 -> 113552 bytes
+ hw06/evidence/bugs/BUG-CPN-04.jpg                  |   Bin 0 -> 95460 bytes
+ hw06/evidence/bugs/BUG-CPN-05-header.jpg           |   Bin 0 -> 119757 bytes
+ hw06/evidence/bugs/BUG-CPN-05.png                  |   Bin 0 -> 124010 bytes
+ hw06/evidence/bugs/BUG-CPN-06-header.jpg           |   Bin 0 -> 133529 bytes
+ hw06/evidence/bugs/BUG-CPN-06.png                  |   Bin 0 -> 123587 bytes
+ hw06/evidence/bugs/BUG-CPN-07-header.jpg           |   Bin 0 -> 122725 bytes
+ hw06/evidence/bugs/BUG-CPN-07.png                  |   Bin 0 -> 126170 bytes
+ hw06/evidence/bugs/BUG-CPN-08-header.jpg           |   Bin 0 -> 125395 bytes
+ hw06/evidence/bugs/BUG-CPN-08.png                  |   Bin 0 -> 127998 bytes
+ hw06/postman/api3-coupons-builder.js               |  1200 +
+ hw06/postman/data/api3-coupons-data.csv            |     9 +
+ .../eshop-data-driven-api3.postman_collection.json |   153 +
+ .../eshop-hw06-23120183.postman_collection.json    |  5376 +++
+ hw06/postman/generate-collection.js                |     4 +-
+ hw06/reports/ai-audit-report.md                    |    23 +
+ hw06/reports/newman-api3-datadriven-report.html    |  5104 +++
+ hw06/reports/newman-api3-report.html               | 32913 +++++++++++++++++++
+ 26 files changed, 45035 insertions(+), 1 deletion(-)
+
+commit 0e08acdb2f2429d4d10ef05c8e458337f915ac60
+Author: 23120183 <faker26052005@gmail.com>
+Date:   2026-12-06 20:49:40 +0700
+
+    [23120183] api3: extend 6 human test cases and why-AI-missed analysis (58 TCs total)
+
+ hw06/api3-coupons/08-extended-test-cases.md | 42 +++++++++++++++++++++++++++++
+ hw06/api3-coupons/human-review.md           | 29 ++++++++++++++++++++
+ hw06/reports/ai-audit-report.md             | 33 +++++++++++++++++++++++
+ 3 files changed, 104 insertions(+)
+
+commit 5c825ebd52fc2af74a59f222f3ecf5c591f92e06
+Author: 23120183 <faker26052005@gmail.com>
+Date:   2026-12-06 20:49:05 +0700
+
+    [23120183] api3: audit 52 AI test cases and review human extended cases
+
+ hw06/api3-coupons/07-audit-review.md | 117 +++++++++++++++++++++++++++++++++++
+ 1 file changed, 117 insertions(+)
+
+commit b7e09798f4742129e9e9fc1446a8f9e127c3f55a
+Author: 23120183 <faker26052005@gmail.com>
+Date:   2026-12-06 20:23:25 +0700
+
+    [23120183] api3: generate 52 test cases step-by-step (POST /api/admin/coupons)
+
+ hw06/api3-coupons/01-spec-analysis.md        | 70 ++++++++++++++++++++++++++++
+ hw06/api3-coupons/02-domain-partitions.md    | 60 ++++++++++++++++++++++++
+ hw06/api3-coupons/03-state-transitions.md    | 32 +++++++++++++
+ hw06/api3-coupons/04-security.md             | 36 ++++++++++++++
+ hw06/api3-coupons/05-schema-validation.md    | 66 ++++++++++++++++++++++++++
+ hw06/api3-coupons/06-generated-test-suite.md | 68 +++++++++++++++++++++++++++
+ hw06/reports/ai-audit-report.md              | 53 +++++++++++++++++++++
+ 7 files changed, 385 insertions(+)
+
+commit f94eae93aab93e5da505d26a17454a9226933312
+Author: 23120183 <faker26052005@gmail.com>
+Date:   2026-12-06 20:09:51 +0700
+
+    [23120183] api2: link created GitHub Issues #10-#17 to bug report
+
+ hw06/api2-checkout/09-execution-and-bugs.md | 15 ++++++++++-
+ hw06/api2-checkout/created-issues.json      | 42 +++++++++++++++++++++++++++++
+ 2 files changed, 56 insertions(+), 1 deletion(-)
+
+commit 38f6d7a8a7df49b303d974cf96171e2537ffec65
+Author: 23120183 <faker26052005@gmail.com>
+Date:   2026-12-06 18:43:40 +0700
+
+    [23120183] api2: execute Postman/Newman & race suites, collect 16 bug screenshots
+
+ hw06/api2-checkout/09-execution-and-bugs.md        |   174 +
+ hw06/api2-checkout/bugs-api2.json                  |   154 +
+ hw06/evidence/bugs/BUG-CHK-01-header.jpg           |   Bin 0 -> 116872 bytes
+ hw06/evidence/bugs/BUG-CHK-01.png                  |   Bin 0 -> 107088 bytes
+ hw06/evidence/bugs/BUG-CHK-02-header.jpg           |   Bin 0 -> 119689 bytes
+ hw06/evidence/bugs/BUG-CHK-02.png                  |   Bin 0 -> 107708 bytes
+ hw06/evidence/bugs/BUG-CHK-03-header.jpg           |   Bin 0 -> 119410 bytes
+ hw06/evidence/bugs/BUG-CHK-03.png                  |   Bin 0 -> 115684 bytes
+ hw06/evidence/bugs/BUG-CHK-04-header.jpg           |   Bin 0 -> 107597 bytes
+ hw06/evidence/bugs/BUG-CHK-04.png                  |   Bin 0 -> 100716 bytes
+ hw06/evidence/bugs/BUG-CHK-05-header.jpg           |   Bin 0 -> 115023 bytes
+ hw06/evidence/bugs/BUG-CHK-05.png                  |   Bin 0 -> 119913 bytes
+ hw06/evidence/bugs/BUG-CHK-06-header.jpg           |   Bin 0 -> 119828 bytes
+ hw06/evidence/bugs/BUG-CHK-06.png                  |   Bin 0 -> 105985 bytes
+ hw06/evidence/bugs/BUG-CHK-07-header.jpg           |   Bin 0 -> 110326 bytes
+ hw06/evidence/bugs/BUG-CHK-07.png                  |   Bin 0 -> 111470 bytes
+ hw06/evidence/bugs/BUG-CHK-08-header.jpg           |   Bin 0 -> 117476 bytes
+ hw06/evidence/bugs/BUG-CHK-08.png                  |   Bin 0 -> 115652 bytes
+ hw06/postman/api2-checkout-builder.js              |  1074 +
+ hw06/postman/data/api2-checkout-data.csv           |     7 +
+ .../eshop-data-driven-api2.postman_collection.json |   186 +
+ .../eshop-hw06-23120183.postman_collection.json    | 10081 +++
+ hw06/postman/generate-collection.js                |   101 +-
+ hw06/reports/ai-audit-report.md                    |   118 +
+ hw06/reports/api2-special-tests-result.json        |    49 +
+ hw06/reports/newman-api2-datadriven-report.html    |  6700 ++
+ hw06/reports/newman-api2-report.html               | 66050 +++++++++++++++++++
+ hw06/scripts/run-api2-special-tests.js             |   132 +
+ 28 files changed, 84824 insertions(+), 2 deletions(-)
+
+commit f3d5bc1181180d7a0d3fb03ea4171a5f8a6b9eba
+Author: 23120183 <faker26052005@gmail.com>
+Date:   2026-12-06 18:17:24 +0700
+
+    [23120183] api2: extend test suite with 5 human test cases
+
+ hw06/api2-checkout/08-extended-test-cases.md | 41 ++++++++++++++++++++++++++++
+ hw06/api2-checkout/extended-testcase.md      | 35 ++++++++++++++++++++++++
+ 2 files changed, 76 insertions(+)
+
+commit d06ce27703a52b0b80d7c38e26bc60bbfa5761ab
+Author: 23120183 <faker26052005@gmail.com>
+Date:   2026-12-06 18:17:24 +0700
+
+    [23120183] api2: audit 46 AI test cases and extended cases against README
+
+ hw06/api2-checkout/07-audit-review.md | 105 ++++++++++++++++++++++++++++++++++
+ hw06/reports/ai-audit-report.md       |  13 +++++
+ 2 files changed, 118 insertions(+)
+
+commit 92c7aea5d12b97ceac9ec422dbd962cd7aeeedbe
+Author: 23120183 <faker26052005@gmail.com>
+Date:   2026-12-06 18:04:23 +0700
+
+    [23120183] api2: generate 46 test cases step-by-step (POST /api/checkout)
+
+ hw06/api2-checkout/01-spec-analysis.md        | 64 ++++++++++++++++++++++
+ hw06/api2-checkout/02-domain-partitions.md    | 77 +++++++++++++++++++++++++++
+ hw06/api2-checkout/03-state-transitions.md    | 35 ++++++++++++
+ hw06/api2-checkout/04-security.md             | 38 +++++++++++++
+ hw06/api2-checkout/05-schema-validation.md    | 65 ++++++++++++++++++++++
+ hw06/api2-checkout/06-generated-test-suite.md | 62 +++++++++++++++++++++
+ hw06/reports/ai-audit-report.md               | 65 ++++++++++++++++++++++
+ 7 files changed, 406 insertions(+)
+
+commit 2e5bb69a715cec1c1e80bb9b98a1fe513b2715a3
+Author: 23120183 <faker26052005@gmail.com>
+Date:   2026-12-06 17:44:24 +0700
+
+    [23120183] api1: link created GitHub Issues #1-#9 to bug report
+
+ hw06/api1-register/09-execution-and-bugs.md | 18 +++++++++--
+ hw06/api1-register/created-issues.json      | 47 +++++++++++++++++++++++++++++
+ hw06/reports/ai-audit-report.md             | 32 ++++++++++++++++++++
+ 3 files changed, 94 insertions(+), 3 deletions(-)
+
+commit e4df4507059c2f3d7201bb4cfa158e24aea2dcfc
+Author: 23120183 <faker26052005@gmail.com>
+Date:   2026-12-06 17:26:34 +0700
+
+    [23120183] api1: execute Postman/Newman suites, collect evidence & bug reports
+
+ .gitignore                                         |     3 +
+ hw06/api1-register/09-execution-and-bugs.md        |   204 +
+ hw06/api1-register/bugs-api1.json                  |   152 +
+ hw06/evidence/01-prerequest-console-postman.jpg    |   Bin 0 -> 87995 bytes
+ hw06/evidence/02-server-and-newman-failures.jpg    |   Bin 0 -> 70215 bytes
+ hw06/evidence/03-newman-api1-summary-localhost.jpg |   Bin 0 -> 88768 bytes
+ hw06/evidence/bugs/BUG-REG-01.png                  |   Bin 0 -> 51974 bytes
+ hw06/evidence/bugs/BUG-REG-02.png                  |   Bin 0 -> 56686 bytes
+ hw06/evidence/bugs/BUG-REG-03.png                  |   Bin 0 -> 60468 bytes
+ hw06/evidence/bugs/BUG-REG-04.png                  |   Bin 0 -> 57846 bytes
+ hw06/evidence/bugs/BUG-REG-05.png                  |   Bin 0 -> 69664 bytes
+ hw06/evidence/bugs/BUG-REG-06-header.png           |   Bin 0 -> 68375 bytes
+ hw06/evidence/bugs/BUG-REG-06.png                  |   Bin 0 -> 58973 bytes
+ hw06/evidence/bugs/BUG-REG-07.png                  |   Bin 0 -> 62253 bytes
+ hw06/evidence/bugs/BUG-REG-08-header.png           |   Bin 0 -> 77457 bytes
+ hw06/evidence/bugs/BUG-REG-08.png                  |   Bin 0 -> 56354 bytes
+ hw06/evidence/bugs/BUG-REG-09-header.png           |   Bin 0 -> 77255 bytes
+ hw06/evidence/bugs/BUG-REG-09.png                  |   Bin 0 -> 58136 bytes
+ hw06/postman/data/api1-register-data.csv           |     9 +
+ .../eshop-data-driven-api1.postman_collection.json |    83 +
+ .../eshop-hw06-23120183.postman_collection.json    |  3996 +++
+ hw06/postman/eshop-local.postman_environment.json  |    43 +
+ hw06/postman/generate-collection.js                |   892 +
+ hw06/reports/ai-audit-report.md                    |   222 +
+ hw06/reports/newman-api1-datadriven-report.html    |  3376 +++
+ hw06/reports/newman-api1-report.html               | 24789 +++++++++++++++++++
+ hw06/scripts/create-github-issues.js               |   149 +
+ 27 files changed, 33918 insertions(+)
+
+commit 751e3250aea6e3b70cd4bbe5aa7e5bf6bbe42303
+Author: 23120183 <faker26052005@gmail.com>
+Date:   2026-12-05 10:53:17 +0700
+
+    [23120183] api1: extend test suite with 6 human test cases
+
+ hw06/api1-register/08-extended-test-cases.md | 61 ++++++++++++++++++++++++++++
+ hw06/api1-register/human-review.md           | 61 ++++++++++++++++++++++++++++
+ hw06/reports/ai-audit-report.md              | 24 +++++++++++
+ 3 files changed, 146 insertions(+)
+
+commit cf3dfdeddebcb9ec3351f7ff9eaa683711abda96
+Author: 23120183 <faker26052005@gmail.com>
+Date:   2026-12-05 10:38:07 +0700
+
+    [23120183] api1: audit 50 AI test cases against README spec
+
+ hw06/api1-register/07-audit-review.md | 102 ++++++++++++++++++++++++++++++++++
+ hw06/reports/ai-audit-report.md       |  57 +++++++++++++++++++
+ 2 files changed, 159 insertions(+)
+
+commit 4976e834fc831b94ac48761632acd058fe689e48
+Author: 23120183 <faker26052005@gmail.com>
+Date:   2026-12-05 09:58:30 +0700
+
+    [23120183] api1: generate 50 test cases step-by-step (POST /api/register)
+
+ .gitignore                                    |  13 ++
+ hw06/api1-register/01-spec-analysis.md        |  69 +++++++++
+ hw06/api1-register/02-domain-partitions.md    | 106 +++++++++++++
+ hw06/api1-register/03-state-transitions.md    |  31 ++++
+ hw06/api1-register/04-security.md             |  37 +++++
+ hw06/api1-register/05-schema-validation.md    |  55 +++++++
+ hw06/api1-register/06-generated-test-suite.md |  66 ++++++++
+ hw06/reports/ai-audit-report.md               | 207 ++++++++++++++++++++++++++
+ 8 files changed, 584 insertions(+)
+
+commit 85af3ba875c88283615e22cb108f13e2fccaf0e9
+Author: ttbhanh-hcmus <ttbhanh@hcmus.edu.vn>
+Date:   2026-05-15 08:30:35 +0700
+
+    first upload
+
+ README.md                                 |  290 +-
+ api_specification.md                      |  214 +
+ backend/database.js                       |  119 +
+ backend/database.sqlite                   |  Bin 0 -> 36864 bytes
+ backend/package-lock.json                 | 1663 ++++++
+ backend/package.json                      |   20 +
+ backend/server.js                         |  572 ++
+ backend/test_profile.js                   |    8 +
+ frontend-admin/.gitignore                 |   24 +
+ frontend-admin/README.md                  |   16 +
+ frontend-admin/eslint.config.js           |   21 +
+ frontend-admin/index.html                 |   13 +
+ frontend-admin/package-lock.json          | 3681 ++++++++++++
+ frontend-admin/package.json               |   32 +
+ frontend-admin/postcss.config.js          |    6 +
+ frontend-admin/public/favicon.svg         |    1 +
+ frontend-admin/public/icons.svg           |   24 +
+ frontend-admin/src/App.css                |  184 +
+ frontend-admin/src/App.jsx                |  922 +++
+ frontend-admin/src/assets/hero.png        |  Bin 0 -> 13057 bytes
+ frontend-admin/src/assets/react.svg       |    1 +
+ frontend-admin/src/assets/vite.svg        |    1 +
+ frontend-admin/src/index.css              |    8 +
+ frontend-admin/src/main.jsx               |   10 +
+ frontend-admin/tailwind.config.js         |   11 +
+ frontend-admin/vite.config.js             |   11 +
+ frontend-mobile/.gitignore                |   41 +
+ frontend-mobile/App.js                    | 1300 +++++
+ frontend-mobile/app.json                  |   29 +
+ frontend-mobile/assets/adaptive-icon.png  |  Bin 0 -> 17547 bytes
+ frontend-mobile/assets/favicon.png        |  Bin 0 -> 1466 bytes
+ frontend-mobile/assets/icon.png           |  Bin 0 -> 22380 bytes
+ frontend-mobile/assets/splash-icon.png    |  Bin 0 -> 17547 bytes
+ frontend-mobile/index.js                  |    8 +
+ frontend-mobile/package-lock.json         | 8773 +++++++++++++++++++++++++++++
+ frontend-mobile/package.json              |   18 +
+ frontend-web/.gitignore                   |   24 +
+ frontend-web/README.md                    |   16 +
+ frontend-web/eslint.config.js             |   21 +
+ frontend-web/index.html                   |   13 +
+ frontend-web/package-lock.json            | 3681 ++++++++++++
+ frontend-web/package.json                 |   32 +
+ frontend-web/postcss.config.js            |    6 +
+ frontend-web/public/favicon.svg           |    1 +
+ frontend-web/public/icons.svg             |   24 +
+ frontend-web/src/App.css                  |  184 +
+ frontend-web/src/App.jsx                  |   71 +
+ frontend-web/src/assets/hero.png          |  Bin 0 -> 13057 bytes
+ frontend-web/src/assets/react.svg         |    1 +
+ frontend-web/src/assets/vite.svg          |    1 +
+ frontend-web/src/context/AuthContext.jsx  |   50 +
+ frontend-web/src/context/CartContext.jsx  |   36 +
+ frontend-web/src/index.css                |   14 +
+ frontend-web/src/main.jsx                 |   10 +
+ frontend-web/src/pages/Cart.jsx           |   79 +
+ frontend-web/src/pages/Checkout.jsx       |  151 +
+ frontend-web/src/pages/ForgotPassword.jsx |  100 +
+ frontend-web/src/pages/Home.jsx           |  116 +
+ frontend-web/src/pages/Login.jsx          |   69 +
+ frontend-web/src/pages/ProductDetail.jsx  |   73 +
+ frontend-web/src/pages/Profile.jsx        |  217 +
+ frontend-web/src/pages/Register.jsx       |   83 +
+ frontend-web/tailwind.config.js           |   11 +
+ frontend-web/vite.config.js               |    7 +
+ run_servers.sh                            |    5 +
+ setup_guide.md                            |  117 +
+ 66 files changed, 23232 insertions(+), 2 deletions(-)
+
+commit 2f9bf2bab45855abf211377a5d5eba10031649e3
+Author: Hanh Tran <ttbhanh@fit.hcmus.edu.vn>
+Date:   2026-05-15 08:27:44 +0700
+
+    Initial commit
+
+ README.md | 2 ++
+ 1 file changed, 2 insertions(+)

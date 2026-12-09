@@ -1,0 +1,153 @@
+{
+  "info": {
+    "_postman_id": "eshop-hw06-23120183-data-driven-api3",
+    "name": "EShop HW06 Data-Driven Coupons (23120183)",
+    "description": "Data-driven Collection Runner / Newman showcase using CSV data file for POST /api/admin/coupons.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const studentId = pm.environment.get(\"student_id\") || \"23120183\";",
+          "pm.request.headers.upsert({ key: \"X-Student-Id\", value: studentId });",
+          "if (!pm.collectionVariables.get(\"dd3_ts\")) { pm.collectionVariables.set(\"dd3_ts\", Date.now().toString()); }"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "dd3_ts",
+      "value": ""
+    },
+    {
+      "key": "dd3_admin_token",
+      "value": ""
+    },
+    {
+      "key": "dd3_body",
+      "value": "{}"
+    }
+  ],
+  "item": [
+    {
+      "name": "Setup - Admin Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/login",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{admin_email}}\",\n  \"password\": \"{{admin_password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"dd3_admin_token\", pm.response.json().token || \"\");"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /api/admin/coupons (Data-Driven Iteration)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{dd3_admin_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/admin/coupons",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "admin",
+            "coupons"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{{dd3_body}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const ts = pm.collectionVariables.get(\"dd3_ts\");",
+              "const rawCode = pm.iterationData.get(\"code_val\");",
+              "let codeVal = rawCode === \"__EMPTY__\" ? \"\" : rawCode;",
+              "if (codeVal && codeVal !== \"SAVE10\") { codeVal = `${codeVal}_${ts}`; }",
+              "const payload = {",
+              "  code: codeVal,",
+              "  type: pm.iterationData.get(\"type_val\"),",
+              "  discount_value: Number(pm.iterationData.get(\"discount_val\")),",
+              "  min_order_amount: Number(pm.iterationData.get(\"min_order_val\")),",
+              "  expired_at: pm.iterationData.get(\"expired_val\"),",
+              "  max_uses_per_user: Number(pm.iterationData.get(\"max_uses_val\"))",
+              "};",
+              "pm.variables.set(\"dd3_body\", JSON.stringify(payload));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const caseId = pm.iterationData.get(\"case_id\");",
+              "const expectedStatus = Number(pm.iterationData.get(\"expected_status\"));",
+              "pm.test(`[${caseId}] X-Student-Id header is 23120183`, function () { pm.expect(pm.request.headers.get(\"X-Student-Id\")).to.eql(\"23120183\"); });",
+              "pm.test(`[${caseId}] Status code matches expected (${expectedStatus})`, function () {",
+              "    if (expectedStatus === 200) {",
+              "        pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+              "    } else if (expectedStatus === 400 && caseId === \"DD_CPN_08\") {",
+              "        pm.expect(pm.response.code).to.be.oneOf([400, 409]);",
+              "    } else {",
+              "        pm.response.to.have.status(expectedStatus);",
+              "    }",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
